@@ -1,0 +1,17 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter and editor files
+.ipynb_checkpoints/
+.vscode/
+
+# Regenerated pipeline outputs
+outputs/
+
+# Operating system files
+.DS_Store
+Thumbs.db
