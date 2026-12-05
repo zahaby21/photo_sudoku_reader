@@ -1,0 +1,71 @@
+{
+  "curvature": "Synthetic sine warp of validation puzzle 04; not an additional collected photo.",
+  "camera": "Camera acquisition requires a connected camera; prerecorded file path tested below.",
+  "curvature_results": [
+    {
+      "amplitude_px": 0,
+      "dewarp": false,
+      "correct_cells": 81,
+      "exact_board": true,
+      "correct_solution": true
+    },
+    {
+      "amplitude_px": 0,
+      "dewarp": true,
+      "correct_cells": 81,
+      "exact_board": true,
+      "correct_solution": true
+    },
+    {
+      "amplitude_px": 8,
+      "dewarp": false,
+      "correct_cells": 81,
+      "exact_board": true,
+      "correct_solution": true
+    },
+    {
+      "amplitude_px": 8,
+      "dewarp": true,
+      "correct_cells": 81,
+      "exact_board": true,
+      "correct_solution": true
+    },
+    {
+      "amplitude_px": 16,
+      "dewarp": false,
+      "error": "No Hough line close enough to a contour side."
+    },
+    {
+      "amplitude_px": 16,
+      "dewarp": true,
+      "correct_cells": 75,
+      "exact_board": false,
+      "correct_solution": false,
+      "error": "Duplicate givens in a row, column or box; review OCR."
+    }
+  ],
+  "video_smoke": {
+    "frames": 3,
+    "solved_frames": 3
+  },
+  "stress_probes": [
+    {
+      "case": "occluded_columns",
+      "source": "synthetic degradation of validation puzzle_04_straight.jpg",
+      "solved_correctly": false,
+      "error": "Multiple solutions; review missing givens."
+    },
+    {
+      "case": "severe_low_resolution",
+      "source": "synthetic degradation of validation puzzle_04_straight.jpg",
+      "solved_correctly": false,
+      "error": "No suitable four-sided grid contour found."
+    },
+    {
+      "case": "severe_curvature",
+      "source": "synthetic degradation of validation puzzle_04_straight.jpg",
+      "solved_correctly": false,
+      "error": "No Hough line close enough to a contour side."
+    }
+  ]
+}

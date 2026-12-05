@@ -1,0 +1,68 @@
+{
+  "original_photos": "puzzle_01 through puzzle_05: repository checkpoint, three capture conditions each",
+  "additional_photos": [
+    {
+      "file": "puzzle_06_straight.jpg",
+      "source_filename": "WhatsApp Image 2026-12-05 at 2.51.22 PM (1).jpeg",
+      "source_archive": "WhatsApp Unknown 2026-12-05 at 2.52.37 PM.zip",
+      "capture_note": "User-supplied photo of a displayed Sudoku; filename condition straight describes approximate view, not print provenance"
+    },
+    {
+      "file": "puzzle_07_straight.jpg",
+      "source_filename": "WhatsApp Image 2026-12-05 at 2.51.22 PM.jpeg",
+      "source_archive": "WhatsApp Unknown 2026-12-05 at 2.52.37 PM.zip",
+      "capture_note": "User-supplied photo of a displayed Sudoku; filename condition straight describes approximate view, not print provenance"
+    },
+    {
+      "file": "puzzle_08_straight.jpg",
+      "source_filename": "WhatsApp Image 2026-12-05 at 2.51.25 PM (1).jpeg",
+      "source_archive": "WhatsApp Unknown 2026-12-05 at 2.52.37 PM.zip",
+      "capture_note": "User-supplied photo of a displayed Sudoku; filename condition straight describes approximate view, not print provenance"
+    },
+    {
+      "file": "puzzle_09_straight.jpg",
+      "source_filename": "WhatsApp Image 2026-12-05 at 2.51.25 PM (2).jpeg",
+      "source_archive": "WhatsApp Unknown 2026-12-05 at 2.52.37 PM.zip",
+      "capture_note": "User-supplied photo of a displayed Sudoku; filename condition straight describes approximate view, not print provenance"
+    },
+    {
+      "file": "puzzle_10_straight.jpg",
+      "source_filename": "WhatsApp Image 2026-12-05 at 2.51.25 PM (3).jpeg",
+      "source_archive": "WhatsApp Unknown 2026-12-05 at 2.52.37 PM.zip",
+      "capture_note": "User-supplied photo of a displayed Sudoku; filename condition straight describes approximate view, not print provenance"
+    },
+    {
+      "file": "puzzle_11_straight.jpg",
+      "source_filename": "WhatsApp Image 2026-12-05 at 2.51.25 PM (4).jpeg",
+      "source_archive": "WhatsApp Unknown 2026-12-05 at 2.52.37 PM.zip",
+      "capture_note": "User-supplied photo of a displayed Sudoku; filename condition straight describes approximate view, not print provenance"
+    },
+    {
+      "file": "puzzle_12_straight.jpg",
+      "source_filename": "WhatsApp Image 2026-12-05 at 2.51.25 PM (5).jpeg",
+      "source_archive": "WhatsApp Unknown 2026-12-05 at 2.52.37 PM.zip",
+      "capture_note": "User-supplied photo of a displayed Sudoku; filename condition straight describes approximate view, not print provenance"
+    },
+    {
+      "file": "puzzle_13_straight.jpg",
+      "source_filename": "WhatsApp Image 2026-12-05 at 2.51.25 PM (6).jpeg",
+      "source_archive": "WhatsApp Unknown 2026-12-05 at 2.52.37 PM.zip",
+      "capture_note": "User-supplied photo of a displayed Sudoku; filename condition straight describes approximate view, not print provenance"
+    },
+    {
+      "file": "puzzle_14_straight.jpg",
+      "source_filename": "WhatsApp Image 2026-12-05 at 2.51.25 PM.jpeg",
+      "source_archive": "WhatsApp Unknown 2026-12-05 at 2.52.37 PM.zip",
+      "capture_note": "User-supplied photo of a displayed Sudoku; filename condition straight describes approximate view, not print provenance"
+    }
+  ],
+  "annotation": "boards.json independently transcribed by Codex from raw photo contact sheets, each verified to have a unique solution; team should review annotations",
+  "new_captures": [
+    {
+      "file": "puzzle_15_straight.jpg",
+      "source_filename": "WhatsApp Image 2026-12-05 at 3.21.37 PM.jpeg",
+      "capture_note": "User-provided additional photograph",
+      "split": "test"
+    }
+  ]
+}

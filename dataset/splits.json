@@ -1,0 +1,25 @@
+{
+  "seed": 4603,
+  "train": [
+    "puzzle_01",
+    "puzzle_02",
+    "puzzle_03",
+    "puzzle_06",
+    "puzzle_07",
+    "puzzle_08"
+  ],
+  "validation": [
+    "puzzle_04",
+    "puzzle_09",
+    "puzzle_10"
+  ],
+  "test": [
+    "puzzle_05",
+    "puzzle_11",
+    "puzzle_12",
+    "puzzle_13",
+    "puzzle_14",
+    "puzzle_15"
+  ],
+  "policy": "All capture conditions of a puzzle share a split. Fit scaler/PCA/classifiers on training only; select by validation only. Test remains excluded from fitting and model selection."
+}
