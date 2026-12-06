@@ -15,3 +15,12 @@ outputs/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Build outputs and LaTeX intermediates
+build/
+report/*.aux
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
