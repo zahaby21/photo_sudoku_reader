@@ -15,7 +15,8 @@ from PIL import Image, ImageTk
 from .checkpoint import read_photo, write_image
 from .models import recognize
 from .solver import solve, validate
-from .vision import overlay, prepare
+from .vision import overlay
+from .pipeline import read_board
 from .trace_ui import SolutionWindow
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,8 +45,11 @@ class PhotoSession:
             if not self.model_path.exists():
                 raise ValueError('Trained model missing. Run python tools/train_evaluate.py first.')
             self.bundle = joblib.load(self.model_path)
-        result = prepare(image)
-        board = recognize(self.bundle['models'][self.bundle['selected']], result)
+        read = read_board(image, self.bundle['models'][self.bundle['selected']])
+        if read['result'] is None:
+            raise ValueError(read['error'])
+        result, board = read['result'], read['board']
+        self.mode = read['mode']
         self.path, self.original, self.result = Path(path), image, result
         self.recognized, self.givens = board.copy(), board.copy()
         return board.copy()

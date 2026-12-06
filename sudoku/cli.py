@@ -7,19 +7,19 @@ import cv2 as cv
 import joblib
 import numpy as np
 from .checkpoint import read_photo, write_image
-from .vision import prepare, overlay
-from .models import recognize
+from .vision import overlay
 from .solver import solve
+from .pipeline import read_board
 
 
-def process(image, model, dewarp=False):
-    result = prepare(image,dewarp=dewarp)
-    board = recognize(model,result)
-    solution = solve(board)
-    return overlay(image,result,board,solution), board, solution, result
+def process(image, model, mode='auto'):
+    read = read_board(image, model, mode)
+    if read['solution'] is None:
+        raise ValueError(read['error'])
+    return overlay(image,read['result'],read['board'],read['solution']), read['board'], read['solution'], read['result']
 
 
-def live(model, source=0, dewarp=False, output=None, max_frames=None, display=True):
+def live(model, source=0, mode='auto', output=None, max_frames=None, display=True):
     capture = cv.VideoCapture(source)
     writer = None
     if not capture.isOpened():
@@ -36,10 +36,10 @@ def live(model, source=0, dewarp=False, output=None, max_frames=None, display=Tr
             # Detect and solve every frame. No stale overlay after a moved/failed grid.
             start = time.perf_counter()
             try:
-                shown, board, _, _ = process(frame,model,dewarp)
+                shown, board, _, result = process(frame,model,mode)
                 last_board = board
                 solved_frames += 1
-                status = 'Solved (green = missing digits)'
+                status = f"Solved ({result['mode']}) - green = missing digits"
             except (ValueError,cv.error,np.linalg.LinAlgError) as exc:
                 shown=frame.copy()
                 status='Review: '+str(exc)
@@ -75,7 +75,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model',default='artifacts/models.joblib')
     parser.add_argument('--classifier',help='Default: selected using validation puzzles only')
-    parser.add_argument('--dewarp',action='store_true',help='Experimental mild-curvature mesh correction')
+    parser.add_argument('--mode',choices=['auto','planar','curved'],default='auto',
+                        help='auto: planar homography, curved-page fallback if the board is invalid')
+    parser.add_argument('--dewarp',action='store_true',help='Same as --mode curved')
     sub=parser.add_subparsers(dest='command',required=True)
     image=sub.add_parser('image')
     image.add_argument('path')
@@ -87,12 +89,13 @@ def main():
     video.add_argument('--no-display',action='store_true')
     video.add_argument('--max-frames',type=int)
     args=parser.parse_args()
+    mode='curved' if args.dewarp else args.mode
     bundle=joblib.load(args.model)
     name=args.classifier or bundle['selected']
     model=bundle['models'][name]
     if args.command=='live':
         source=int(args.source) if args.source.isdigit() else args.source
-        print(json.dumps(live(model,source,args.dewarp,args.output,args.max_frames,not args.no_display)))
+        print(json.dumps(live(model,source,mode,args.output,args.max_frames,not args.no_display)))
         return
     out=Path(args.output)
     out.mkdir(parents=True,exist_ok=True)
@@ -100,16 +103,16 @@ def main():
     # a new input fails. This file is a generated artifact of this command.
     (out/'solution.jpg').unlink(missing_ok=True)
     original=read_photo(args.path)
-    try:
-        result=prepare(original,args.dewarp)
-    except (ValueError,cv.error,np.linalg.LinAlgError) as exc:
+    read=read_board(original,model,'planar' if args.board and mode=='auto' else mode)
+    result=read['result']
+    if result is None:
         record={'image':str(args.path),'classifier':name,'status':'review_required',
-                'error':str(exc),'assisted':bool(args.board)}
+                'error':read['error'],'assisted':bool(args.board)}
         (out/'prediction.json').write_text(json.dumps(record,indent=2))
         print(json.dumps(record,indent=2))
         return
-    board=recognize(model,result)
-    record={'image':str(args.path),'classifier':name,'raw_ocr_board':board.tolist(),
+    board=read['board']
+    record={'image':str(args.path),'classifier':name,'geometry':read['mode'],'raw_ocr_board':board.tolist(),
             'assisted':bool(args.board),'fft_cell_size':result['fft_cell_size']}
     if args.board:
         board=np.array(json.loads(Path(args.board).read_text()))

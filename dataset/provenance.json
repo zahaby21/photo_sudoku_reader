@@ -64,5 +64,107 @@
       "capture_note": "User-provided additional photograph",
       "split": "test"
     }
+  ],
+  "printed_set_16_20": [
+    {
+      "file": "puzzle_16_straight.jpg",
+      "source_filename": "f7afa94c-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_16_angle.jpg",
+      "source_filename": "2fd414d5-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_16_curved.jpg",
+      "source_filename": "117c5018-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_16_uneven.jpg",
+      "source_filename": "622c8ff9-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_17_straight.jpg",
+      "source_filename": "7cea39b7-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_17_angle.jpg",
+      "source_filename": "1e2244af-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_17_curved.jpg",
+      "source_filename": "5a6e8a4c-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_17_uneven.jpg",
+      "source_filename": "5a71e073-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_18_straight.jpg",
+      "source_filename": "46e0d634-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_18_angle.jpg",
+      "source_filename": "3f483527-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_18_curved.jpg",
+      "source_filename": "adb19e8c-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_18_uneven.jpg",
+      "source_filename": "8fdda950-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_19_straight.jpg",
+      "source_filename": "6a146ffe-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_19_angle.jpg",
+      "source_filename": "cd457345-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_19_curved.jpg",
+      "source_filename": "972fbf71-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_19_uneven.jpg",
+      "source_filename": "7355dca3-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_20_straight.jpg",
+      "source_filename": "f2ccdd78-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_20_angle.jpg",
+      "source_filename": "95a42697-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_20_curved.jpg",
+      "source_filename": "9e91aca4-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    },
+    {
+      "file": "puzzle_20_uneven.jpg",
+      "source_filename": "8ae3e8d6-image.jpg",
+      "capture_note": "Team phone photo of printed generated puzzle, sent 6 Dec 2026 (messaging-app resolution 960x1280)"
+    }
   ]
 }

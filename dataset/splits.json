@@ -6,12 +6,14 @@
     "puzzle_03",
     "puzzle_06",
     "puzzle_07",
-    "puzzle_08"
+    "puzzle_08",
+    "puzzle_16"
   ],
   "validation": [
     "puzzle_04",
     "puzzle_09",
-    "puzzle_10"
+    "puzzle_10",
+    "puzzle_18"
   ],
   "test": [
     "puzzle_05",
@@ -19,7 +21,10 @@
     "puzzle_12",
     "puzzle_13",
     "puzzle_14",
-    "puzzle_15"
+    "puzzle_15",
+    "puzzle_17",
+    "puzzle_19",
+    "puzzle_20"
   ],
   "policy": "All capture conditions of a puzzle share a split. Fit scaler/PCA/classifiers on training only; select by validation only. Test remains excluded from fitting and model selection."
 }

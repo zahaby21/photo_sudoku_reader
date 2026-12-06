@@ -1,0 +1,554 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=17mm,top=15mm,bottom=17mm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,array,xcolor}
+\usepackage{caption,subcaption,enumitem,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+% All numbers come from artifacts/metrics.json via tools/write_results_tex.py.
+\input{results}
+
+\definecolor{ink}{HTML}{183D37}
+\definecolor{accent}{HTML}{187563}
+\definecolor{light}{HTML}{EFF5F2}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.2}
+\setlist{nosep,leftmargin=16pt}
+
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\captionsetup[subfigure]{font=small,skip=3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize Photo Sudoku Reader | CSCE 4603}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\newcommand{\reportpage}[1]{%
+    \clearpage
+    {\Large\bfseries\color{ink}#1\par}
+    \vspace{4pt}
+}
+
+\newcommand{\lead}[1]{%
+    \par\vspace{2pt}\textbf{#1}\
+}
+
+\newcommand{\matrixpanel}[2]{%
+    \begin{subfigure}{.32\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/#1_confusion}
+        \caption{#2}
+    \end{subfigure}
+}
+
+\newcommand{\stage}[2]{%
+    \fcolorbox{accent}{light}{%
+        \parbox[c][13mm][c]{.255\linewidth}{%
+            \centering
+            \textbf{#1}\\[3pt]
+            \small #2
+        }
+    }
+}
+
+\begin{document}
+
+{\LARGE\bfseries\color{ink}Photo Sudoku Reader\par}
+
+\vspace{5pt}
+
+\textbf{CSCE 4603 -- Fundamentals of Computer Vision | Fall 2026 | Project option 1}\\
+Ahmed Elzahaby, Ali Montasser and Farida Haytham
+
+We built a system that takes a phone photograph of a printed Sudoku puzzle,
+reads the given digits, solves the board and draws the missing digits back
+onto the same photo. The project brings together thresholding, morphology,
+Hough lines, perspective transforms, the Fourier transform and the
+classifiers covered in the course~\cite{course,project}. No pretrained
+model, external digit dataset or ready-made Sudoku reader is used.
+
+\lead{Headline results.}
+\begin{itemize}
+    \item \textbf{Grid detection:} \GridCount\ of \PhotoCount\ photos
+          localized (at least \LocalizedThreshold\ of 81 cells with the
+          correct empty/occupied status).
+    \item \textbf{Digit accuracy on held-out test puzzles:} \SelectedTest\
+          for the validation-selected \texttt{\SelectedModel}
+          (\TestDigits\ digits); \TestMlpPca--\TestSvmPix\ over the
+          six methods.
+    \item \textbf{End to end:} \SolvedCount\ of \PhotoCount\ photos solved
+          exactly (\SolvedPuzzles\ of \PuzzleCount\ puzzles from at least
+          one photo); \TestSolved\ of \TestPhotos\ held-out test photos.
+    \item \textbf{Curved pages:} grid localized in \CurvedCurvedLoc/5 with
+          our curved-page method versus \CurvedPlanarLoc/5 with a homography.
+\end{itemize}
+
+\lead{Our data.}
+We used \PhotoCount\ photographs of \PuzzleCount\ different puzzles, all
+taken by the team. Printed puzzles 01--05 were photographed straight on, at
+an angle and under uneven lighting. Printed puzzles 16--20 each use a
+different font (Helvetica Bold, Times, Courier Bold, Anton condensed and
+Crimson) and were photographed straight, angled, with a hand shadow and bent
+into a cylinder or a wave. Puzzles 06--15 are one straight photo each of a
+puzzle shown on a screen, with moire patterns and a cracked screen; they do
+not cover the angle and lighting conditions. The givens of 16--20 come from
+the script that generated and printed them; 01--15 were transcribed from
+the photos. Every board was checked to have exactly one solution.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Puzzle-level split. All photographs of the same puzzle stay
+    together, so test digits come from puzzles and fonts never used for
+    fitting. Times, Anton and Crimson appear only in the test split.}
+    \begin{tabularx}{\linewidth}{@{}lXr@{}}
+        \toprule
+        \textbf{Split} & \textbf{Puzzle IDs} & \textbf{Digit crops}\\
+        \midrule
+        Training   & \TrainIDs      & \TrainDigits\\
+        Validation & \ValidationIDs & \ValidationDigits\\
+        Test       & \TestIDs       & \TestDigits\\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+We fitted the scaler, PCA and classifiers on training data only and
+selected the deployed model by validation accuracy. Test photos were only
+evaluated: no parameter was tuned after seeing the new test fonts.
+
+\begin{figure}[!ht]
+    \centering
+    \stage{1. Preprocess}{Smooth and threshold}
+    \hfill$\longrightarrow$\hfill
+    \stage{2. Locate}{Lines, corners, Fourier check}
+    \hfill$\longrightarrow$\hfill
+    \stage{3. Rectify}{Warp and split cells}
+
+    \vspace{7pt}
+
+    \stage{4. Clean}{Remove lines and noise}
+    \hfill$\longrightarrow$\hfill
+    \stage{5. Recognize}{Classify the givens}
+    \hfill$\longrightarrow$\hfill
+    \stage{6. Solve}{Backtrack and overlay}
+    \caption{The pipeline, read left to right across the first row and then
+    the second. Bent pages take a curved-page branch in stages 2--3.}
+\end{figure}
+
+
+\reportpage{From a photo to a digit grid}
+
+The main challenge was getting clean, correctly aligned cells before trying
+to recognize any digits. A small error in the grid boundary shifts an entire
+row or column of crops.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=.66\linewidth]{figures/pipeline.png}
+    \caption{All stages on held-out test puzzle~17, printed in Times, a font
+    never seen in training.}
+\end{figure}
+
+\lead{Preprocessing (spatial filtering, thresholding).}
+We resize the photo so its longest side is at most 1000 pixels, convert it to
+grayscale and apply a $5\times5$ Gaussian filter. Gaussian adaptive
+thresholding (block size 15, $C=10$) separates the print from the paper while
+following local changes in lighting; a single Otsu threshold fails under a
+hand shadow. Morphological closing joins small gaps.
+
+\lead{Locating the grid (edges, Hough transform, frequency domain).}
+Every large, convex, four-sided contour is a candidate. On our sofa photos the
+white sheet itself is the largest one, which made our checkpoint version
+rectify the whole page: it solved only 1 of the 20 new photos. For each
+candidate, the Hough line nearest to each side is chosen on the Canny edges
+and the four corners are the line intersections. We then warp the candidate,
+project its long lines and keep the candidate with the largest share of
+spectral energy at nine cycles per side (Fig.~\ref{fig:candidates}).
+A homography maps the corners to $900\times900$ pixels, split into 81 cells.
+
+\lead{Cleaning cells (morphology, connected components).}
+Each cell is thresholded again (block 31, $C=7$). Horizontal and vertical
+openings of half a cell isolate grid fragments for subtraction; long diagonal
+segments are erased to remove screen cracks. We trim an 8\% border and apply a
+$2\times2$ opening. Connected components then decide occupancy: we keep the
+largest component with plausible area, bounding-box fill, height and central
+position, and normalize it to $28\times28$ pixels. Otherwise the cell is empty.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{subfigure}{.36\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=42mm,keepaspectratio]{figures/candidates.jpg}
+        \caption{Candidates and their Fourier grid score.}
+        \label{fig:candidates}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{.30\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=42mm,keepaspectratio]{figures/cleaned.png}
+        \caption{Normalized masks, test puzzle~17.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{.30\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=42mm,keepaspectratio]{figures/solution.jpg}
+        \caption{Missing digits drawn in green.}
+    \end{subfigure}
+    \caption{Grid verification and cell extraction. In (a) the sheet scores
+    0.021 and the grid 0.056, so the grid (green) is kept.}
+\end{figure}
+
+\lead{Training digits.}
+We rendered \SyntheticDigits\ digits with \texttt{cv2.putText} in the six
+Hershey font families, upright and italic, with random condensed widths
+($\times0.55$--$1.15$), stroke widths 1--6, rotation, shear, blur and noise,
+together with \TrainDigits\ labelled training-photo crops. Pixel values are
+scaled to $[0,1]$ and standardized. Each classifier uses either all 784 pixels
+or 48 PCA components; the random seed is 4603.
+
+
+\reportpage{Results}
+
+We compared KNN, an RBF SVM and a small neural network, each with and without
+PCA. KNN uses three neighbours and inverse-distance voting. The SVM uses $C=8$
+and \texttt{gamma=scale}. The network has one 64-unit hidden layer, early
+stopping and at most 150 epochs.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Classifier comparison. Test accuracy is measured on \TestDigits\
+    detected digit crops from held-out puzzles. Times are local
+    fit-plus-validation measurements, in seconds.}
+    \begin{tabularx}{\linewidth}{@{}lXrrr@{}}
+        \toprule
+        \textbf{Classifier} & \textbf{Features} & \textbf{Validation} &
+        \textbf{Test} & \textbf{Time (s)}\\
+        \midrule
+        KNN & Pixels (784) & \ValKnnPix & \TestKnnPix & \TimeKnnPix\\
+        KNN & PCA (48)     & \ValKnnPca & \TestKnnPca & \TimeKnnPca\\
+        \addlinespace[3pt]
+        SVM & Pixels (784) & \ValSvmPix & \textbf{\TestSvmPix} & \TimeSvmPix\\
+        SVM & PCA (48)     & \ValSvmPca & \textbf{\TestSvmPca} & \TimeSvmPca\\
+        \addlinespace[3pt]
+        Neural network & Pixels (784) & \ValMlpPix & \TestMlpPix & \TimeMlpPix\\
+        Neural network & PCA (48)     & \ValMlpPca & \TestMlpPca & \TimeMlpPca\\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The SVM was the most accurate method with and without PCA. KNN and the
+neural network were two to three percentage points less accurate. PCA to 48
+components left SVM and KNN accuracy unchanged, made the SVM fit about four
+times faster, and slightly reduced the network's accuracy. Validation is
+almost saturated because its fonts (Courier and the earlier prints) resemble
+the training data; only the unseen test fonts separate the methods. We
+selected \texttt{\SelectedModel} by validation accuracy; ties followed the
+listed model order.
+
+Digit accuracy only measures cells that contain a real digit and were
+detected as occupied, so we also scored the full pipeline. ``Solved'' requires
+every given to be read correctly and the solution to equal the solution of
+the labelled board. \emph{Auto} tries the homography first and falls back to
+the curved-page method when the board read is invalid.
+
+\begin{table}[!ht]
+    \centering
+    \caption{Full-pipeline results by capture condition. Localized: at least
+    \LocalizedThreshold/81 cells with the correct empty/occupied status.}
+    \begin{tabularx}{\linewidth}{@{}Xrcccc@{}}
+        \toprule
+        & & \multicolumn{2}{c}{\textbf{Grid localized}} &
+        \multicolumn{2}{c}{\textbf{Correctly solved}}\\
+        \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+        \textbf{Photo type} & \textbf{Photos} & \textbf{Homography} &
+        \textbf{Curved} & \textbf{Homography} & \textbf{Auto}\\
+        \midrule
+        Straight        & \StraightPhotos & \StraightPlanarLoc & \StraightCurvedLoc & \StraightPlanar & \StraightAuto\\
+        Angled          & \AnglePhotos    & \AnglePlanarLoc    & \AngleCurvedLoc    & \AnglePlanar    & \AngleAuto\\
+        Uneven lighting & \UnevenPhotos   & \UnevenPlanarLoc   & \UnevenCurvedLoc   & \UnevenPlanar   & \UnevenAuto\\
+        Curved page     & \CurvedPhotos   & \CurvedPlanarLoc   & \CurvedCurvedLoc   & \CurvedPlanar   & \CurvedAuto\\
+        \midrule
+        \textbf{Total} & \textbf{\AllPhotos} & \textbf{\AllPlanarLoc} &
+        \textbf{\AllCurvedLoc} & \textbf{\AllPlanar} & \textbf{\AllAuto}\\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The grid detection rate, counting either method, is \GridCount/\PhotoCount.
+The strict end-to-end result is \SolvedCount/\PhotoCount\ overall and
+\TestSolved/\TestPhotos\ on held-out photos (straight \TestStraightAuto/\TestStraightPhotos,
+angled \TestAngleAuto/\TestAnglePhotos, uneven \TestUnevenAuto/\TestUnevenPhotos,
+curved \TestCurvedAuto/\TestCurvedPhotos). The overall number includes training
+and validation photos; the test numbers are the unbiased ones.
+
+Most test failures are not geometric. On puzzles 17, 19 and 20 the grid is
+found, but one or two misread givens make the board invalid. A single wrong
+digit fails a whole puzzle, so \SelectedTest\ digit accuracy still leaves most
+photos in the new fonts unsolved. Auto mode adds one solved photo over the
+homography alone (puzzle~18 angled, rescued by the curved-page method).
+
+
+\reportpage{Comparing the classifiers}
+
+Rows are the true digits and columns the predicted digits; values are counts.
+
+\begin{figure}[!ht]
+    \centering
+    \matrixpanel{knn_pixels}{KNN, pixels}\hfill
+    \matrixpanel{svm_pixels}{SVM, pixels}\hfill
+    \matrixpanel{mlp_pixels}{Neural network, pixels}
+
+    \vspace{6pt}
+
+    \matrixpanel{knn_pca}{KNN, PCA}\hfill
+    \matrixpanel{svm_pca}{SVM, PCA}\hfill
+    \matrixpanel{mlp_pca}{Neural network, PCA}
+    \caption{Test confusion matrices on the same \TestDigits\ held-out digit
+    crops.}
+\end{figure}
+
+The errors are concentrated in a few confusions shared by all methods. In
+the condensed, heavy Anton font of puzzle~19, the counters of 6 and 9 are
+tiny, so after normalization they look like 8: this is the largest error
+for every method (13 sixes and 9--10 nines read as 8 by KNN and SVM). KNN
+also reads 9 serif ones from Times as 7, because the serif flag resembles the
+bar of a 7. The neural network without PCA instead confuses 6 with 5 (14
+cases). The SVM, with an RBF margin, avoids the 1/7 confusion and makes the
+fewest errors (27, against 38--46 for the other methods).
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=.56\linewidth]{figures/pca_sweep.png}
+    \caption{PCA sweep on validation data. KNN and SVM reach their accuracy
+    with 8--16 components (55--70\% explained variance); the network is the
+    least stable as the dimension changes.}
+\end{figure}
+
+The sweep shows that most of the digit information lies in a few
+components, which is why PCA costs nothing for KNN and SVM. It does not show
+a benefit in accuracy, only in speed. Because all three methods share the
+6/9-to-8 confusion, the main limit is the training fonts rather than the
+classifier: the Hershey fonts have no heavy condensed face, even with width
+augmentation.
+
+
+\reportpage{Extensions}
+
+\lead{Tilted pages.}
+All \AnglePhotos\ angled photos are localized by the homography and
+\AngleAuto\ are solved; the failures are font misreads, not geometry.
+
+\lead{Estimating cell size with the Fourier spectrum.}
+We cut a window 30\% larger than the detected grid, so the window does not
+contain a known number of cells. A short closing (1.5\% of the window)
+reconnects faint, broken thin lines; long openings remove the digits; each
+axis is projected to a 1-D profile. After subtracting the mean and applying a
+Hann window, an 8$\times$ zero-padded real FFT gives the spectrum, and its
+strongest peak gives the line spacing:
+\[
+    \boxed{\text{cell size} = \frac{\text{window length}}{\text{peak frequency (cycles)}}}
+\]
+Compared with the cell size from the Hough corners, the estimate is within
+10\% on \FourierWithin/\FourierPhotos\ straight and uneven photos, with a
+median error of \FourierMedian. Without the closing step, the thin lines of
+our new prints disappear and the FFT locks onto the $3\times3$ box period,
+exactly three times the cell size (Fig.~\ref{fig:fourier}b). The same
+spectral measure verifies the grid candidates in stage~2.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=.74\linewidth]{figures/fourier.png}
+    \caption{Fourier cell-size estimate on test puzzle~17 and agreement with
+    the Hough corners on all straight and uneven photos.}
+    \label{fig:fourier}
+\end{figure}
+
+\lead{Curved pages.}
+A homography cannot flatten a bent sheet, so we added a second geometric
+model. (1) The grid is the large contour with the most cell-shaped holes in
+the contour hierarchy, which rejects both the sheet and single $3\times3$
+boxes. If a faint border lets the contour leak inside (contour area below
+99\% of its convex hull), the hull is used. (2) The contour is split at its
+four corners into four boundary curves, and a bilinearly blended Coons patch
+maps the unit square onto the curved grid:
+\[
+P(u,v) = (1-v)T(u) + vB(u) + (1-u)L(v) + uR(v) - \big[(1-u)(1-v)P_{00} +
+u(1-v)P_{10} + (1-u)vP_{01} + uvP_{11}\big].
+\]
+(3) Each of the eight inner lines is tracked through 31 strips as peaks of
+opened-line profiles; inconsistent strips are rejected and a quadratic is
+fitted. This corrects the squeezed columns near the sides of a cylinder. The
+refinement is kept only if the grid becomes more periodic, and the overlay
+follows the same map back to the photo.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=.52\linewidth]{figures/curved.png}
+    \caption{Real curved photos 16 (gentle curl) and 18 (cylinder). Both are
+    read 81/81 and solved; the homography solves neither.}
+\end{figure}
+
+On the five real curved photos the curved method localizes \CurvedCurvedLoc\
+grids (homography: \CurvedPlanarLoc), reads \CurvedCells/405 cells correctly
+and solves \CurvedCurvedSolved\ (homography: \CurvedPlanar). Photos 17 and 20
+fail because of the serif-7 problem below; photo 19 because of its S-shaped
+wave.
+
+\lead{Live video mode.}
+The live mode reads every camera frame independently (homography first,
+curved fallback), so a lost grid never keeps an old overlay. A video made
+from a flat and a curved real photo was solved in \VideoSolved/\VideoFrames\
+frames. The physical camera is shown in the class demonstration.
+
+
+\reportpage{Failure cases}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figures/failures.png}
+    \caption{Rectified grids of the four real failures, (A)--(D) as described
+    below.}
+\end{figure}
+
+\lead{(A) Shadow edge accepted as a digit (puzzle~01, uneven light).}
+The sharp edge of a hand shadow survives adaptive thresholding inside an empty
+cell, passes the area, fill and position tests and is classified as 2. The
+extra clue still leaves a unique, wrong solution, so the solver cannot detect
+the error. Normalizing the illumination before thresholding (dividing by a
+large morphological closing of the gray image) and rejecting low-contrast
+components should help.
+
+\lead{(B) Serif 7 erased by the crack filter (puzzles 17 and 20).}
+To remove screen cracks we erase long diagonal Hough segments (at least 60\%
+of the cell). In Times and Crimson the 7 is large, with a long thin diagonal
+stroke, so the filter deletes it and the cell is read as empty: 13 test
+errors. On puzzle~20 straight this produces a unique but wrong solution. The
+filter was tuned on training and validation photos with cracks; requiring a
+segment to cross the cell border, which a printed digit never does, should
+fix it.
+
+\lead{(C) Unseen condensed font: 6 and 9 read as 8 (puzzle~19, Anton).}
+All six classifiers make this error (see ``Comparing the classifiers''). More varied
+training fonts, or features less sensitive to stroke weight (thinned
+skeletons or HOG), are needed.
+
+\lead{(D) Strong S-shaped wave (puzzle~19 curved).}
+Four boundary curves and quadratic line tracks cannot follow a wave that
+changes direction twice within the top rows; the top-right cells are
+misaligned (69/81 correct). A piecewise line model would be needed.
+
+\lead{Controlled tests.}
+We also degraded validation puzzle~04. Covering two columns removes enough
+clues to leave multiple solutions, which the solver reports instead of
+guessing. Enlarging a $60\times60$ copy to $1020\times1020$ destroys the thin
+lines, and no grid is found. These synthetic inputs are not counted in the
+\PhotoCount-photo evaluation.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{subfigure}{.3\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=48mm,keepaspectratio]{figures/shadow_failure.png}
+        \caption{(A) in full: the false 2 is in the shadow.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{.3\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=48mm,keepaspectratio]{figures/occlusion.jpg}
+        \caption{Missing clues: multiple solutions.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{.3\linewidth}
+        \centering
+        \includegraphics[width=\linewidth,height=48mm,keepaspectratio]{figures/low_resolution.jpg}
+        \caption{Resolution loss: no grid.}
+    \end{subfigure}
+    \caption{The shadow failure and two reproducible stress tests.}
+\end{figure}
+
+Other limits: the sofa photos were sent through a messaging app (960$\times$1280,
+compressed), and handwriting, upside-down pages and several grids in one photo
+were not tested.
+
+
+\reportpage{Backtracking, overlay and reproducibility}
+
+The solver checks that the givens obey the row, column and $3\times3$ box
+rules. It then tries legal digits and returns to earlier cells when a choice
+leads to a dead end. The default pipeline chooses the empty cell with the
+fewest legal digits and searches for up to two solutions, so duplicated,
+unsolvable or ambiguous readings are reported instead of silently ``fixed''.
+The desktop animation visits cells left to right and top to bottom so the
+search is easier to follow.
+
+\begin{center}
+\fcolorbox{accent}{light}{%
+    \parbox{.91\linewidth}{%
+        \small
+        \textbf{Backtracking}\\
+        Choose the next empty cell.\\
+        Try a digit that satisfies the row, column and box rules.\\
+        Continue to the next cell. If the branch fails, erase the digit and try another.\\
+        Stop when the board is full; continue searching separately to check uniqueness.
+    }
+}
+\end{center}
+
+\textbf{Show solution} plays the actual placements and removals, with pause,
+step, speed and timeline controls. Puzzle~17 has \TraceSteps\ recorded events,
+including \TraceRemovals\ removals. Only the search up to the first complete
+solution is replayed; the uniqueness check is still performed. Digits are drawn
+in the rectified grid and mapped back with the inverse homography, or for a
+curved page through each cell's four curved corners, using an anti-aliased
+alpha mask so the original givens stay visible. The interface lets the user
+review the recognized givens; runs with manual corrections are marked
+assisted and excluded from the scores.
+
+\lead{Reproducing the work.}
+From the repository root (see the README):
+
+\begin{verbatim}
+python -m unittest discover -s tests -v
+python tools/train_evaluate.py     # 6 classifiers; 45 photos x 3 modes
+python tools/check_bonuses.py      # video mode and stress tests
+python tools/execute_notebook.py   # all stages with labelled figures
+python tools/write_results_tex.py  # numbers used in this report
+python -m sudoku.cli image dataset/raw/puzzle_16_curved.jpg
+python -m sudoku.cli live --source 0
+python sudoku_app.py
+\end{verbatim}
+
+The repository contains the notebooks, trained models, per-photo results for
+all three modes, the data split, labels, the printable puzzle set and the
+dataset archive. The unit tests cover solving, trace replay, the Fourier
+estimate, the Coons patch, grid verification and photo export.
+
+\lead{Use of AI tools.}
+Following the course policy (Lecture~01), we state that AI assistants (OpenAI
+Codex and Anthropic Claude) were used for help with implementation, debugging,
+evaluation scripts, figures, drafting this report and transcribing the labels
+of puzzles 01--15. The team chose the methods, collected the photographs,
+checked the results and is responsible for, and able to explain, every stage.
+We did not use a pretrained OCR system, an external digit dataset or a
+ready-made Sudoku reader.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{course}
+The American University in Cairo, School of Sciences and Engineering.
+\emph{CSCE 4603: Fundamentals of Computer Vision, Course Project}, Fall 2026.
+
+\bibitem{project}
+A. Elzahaby, A. Montasser and F. Haytham.
+\emph{Photo Sudoku Reader}, 2026.
+\url{https://github.com/zahaby21/photo_sudoku_reader}.
+\end{thebibliography}
+
+\end{document}

@@ -1,4 +1,5 @@
-# Generated from the original checkpoint; demos remain in the notebook.
+# Stages 1-3 from sudoku_reader_checkpoint.ipynb, extended with grid-candidate enumeration
+# (grid_candidates) and an optional guide contour for detect_grid.
 from pathlib import Path
 
 import cv2 as cv
@@ -79,31 +80,41 @@ def line_intersection(first, second):
                              [np.cos(theta2), np.sin(theta2)]])
     return np.linalg.solve(coefficients, [rho1, rho2])
 
-def approximate_grid(binary):
-    # Close small gaps so the printed grid forms a connected contour.
+def order_corners(points):
+    points = np.float32(points).reshape(-1, 2)
+    sums = points[:, 0] + points[:, 1]
+    differences = points[:, 1] - points[:, 0]
+    # TL: smallest x+y; TR: smallest y-x; BR: largest x+y; BL: largest y-x.
+    return points[[sums.argmin(), differences.argmin(), sums.argmax(), differences.argmax()]]
+
+def grid_candidates(binary, limit=6):
+    """Large convex four-sided contours, largest first (the sheet itself can be one)."""
     kernel = np.ones((CLOSE_KERNEL, CLOSE_KERNEL), dtype=np.uint8)
     closed = cv.morphologyEx(binary, cv.MORPH_CLOSE, kernel)
     contours, _ = cv.findContours(closed, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE)
-
-    # A Sudoku grid is a large four-sided region. Ignore small cell and digit contours.
+    found = []
     for contour in sorted(contours, key=cv.contourArea, reverse=True):
-        if cv.contourArea(contour) <= MIN_GRID_AREA * binary.size:
+        if cv.contourArea(contour) <= MIN_GRID_AREA * binary.size or len(found) >= limit:
             break
         perimeter = cv.arcLength(contour, True)
         polygon = cv.approxPolyDP(contour, CONTOUR_EPSILON * perimeter, True)
         if len(polygon) == 4 and cv.isContourConvex(polygon):
-            points = polygon.reshape(4, 2).astype(np.float32)
-            sums = points[:, 0] + points[:, 1]
-            differences = points[:, 1] - points[:, 0]
-            # TL: smallest x+y; TR: smallest y-x; BR: largest x+y; BL: largest y-x.
-            corners = points[[sums.argmin(), differences.argmin(),
-                              sums.argmax(), differences.argmax()]]
+            corners = order_corners(polygon)
             if len(np.unique(corners, axis=0)) == 4:
-                return closed, corners
-    raise ValueError('No suitable four-sided grid contour found.')
+                found.append(corners)
+    return closed, found
 
-def detect_grid(binary, max_line_distance=MAX_LINE_DISTANCE):
-    closed, guide = approximate_grid(binary)
+def approximate_grid(binary):
+    closed, found = grid_candidates(binary, limit=1)
+    if not found:
+        raise ValueError('No suitable four-sided grid contour found.')
+    return closed, found[0]
+
+def detect_grid(binary, max_line_distance=MAX_LINE_DISTANCE, guide=None):
+    if guide is None:
+        closed, guide = approximate_grid(binary)
+    else:
+        closed = cv.morphologyEx(binary, cv.MORPH_CLOSE, np.ones((CLOSE_KERNEL, CLOSE_KERNEL), np.uint8))
     edges = cv.Canny(binary, CANNY_LOW, CANNY_HIGH)
     height, width = edges.shape
     votes = int(HOUGH_VOTE_FRACTION * min(height, width))

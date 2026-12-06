@@ -1,52 +1,12 @@
 {
-  "curvature": "Synthetic sine warp of validation puzzle 04; not an additional collected photo.",
-  "camera": "Camera acquisition requires a connected camera; prerecorded file path tested below.",
-  "curvature_results": [
-    {
-      "amplitude_px": 0,
-      "dewarp": false,
-      "correct_cells": 81,
-      "exact_board": true,
-      "correct_solution": true
-    },
-    {
-      "amplitude_px": 0,
-      "dewarp": true,
-      "correct_cells": 81,
-      "exact_board": true,
-      "correct_solution": true
-    },
-    {
-      "amplitude_px": 8,
-      "dewarp": false,
-      "correct_cells": 81,
-      "exact_board": true,
-      "correct_solution": true
-    },
-    {
-      "amplitude_px": 8,
-      "dewarp": true,
-      "correct_cells": 81,
-      "exact_board": true,
-      "correct_solution": true
-    },
-    {
-      "amplitude_px": 16,
-      "dewarp": false,
-      "error": "No Hough line close enough to a contour side."
-    },
-    {
-      "amplitude_px": 16,
-      "dewarp": true,
-      "correct_cells": 75,
-      "exact_board": false,
-      "correct_solution": false,
-      "error": "Duplicate givens in a row, column or box; review OCR."
-    }
-  ],
+  "camera": "Physical camera acquisition needs a connected camera; a video file made from real photos is tested.",
   "video_smoke": {
-    "frames": 3,
-    "solved_frames": 3
+    "frames_from": [
+      "puzzle_15_straight.jpg",
+      "puzzle_16_curved.jpg"
+    ],
+    "frames": 6,
+    "solved_frames": 6
   },
   "stress_probes": [
     {
@@ -59,13 +19,7 @@
       "case": "severe_low_resolution",
       "source": "synthetic degradation of validation puzzle_04_straight.jpg",
       "solved_correctly": false,
-      "error": "No suitable four-sided grid contour found."
-    },
-    {
-      "case": "severe_curvature",
-      "source": "synthetic degradation of validation puzzle_04_straight.jpg",
-      "solved_correctly": false,
-      "error": "No Hough line close enough to a contour side."
+      "error": "No curved grid boundary found."
     }
   ]
 }

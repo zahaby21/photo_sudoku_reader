@@ -1,101 +1,90 @@
 {
-  "selected_model": "knn_pixels",
-  "selection_rule": "highest validation digit accuracy; no test selection",
-  "synthetic_training_digits": 1620,
+  "selected_model": "svm_pixels",
+  "selection_rule": "highest validation digit accuracy; ties keep listed order; no test selection",
+  "synthetic_training_digits": 2160,
   "photo_digit_counts": {
-    "train": 405,
-    "validation": 172,
-    "test": 273
+    "train": 541,
+    "validation": 300,
+    "test": 616
   },
   "validation": [
     {
       "model": "knn_pixels",
-      "validation_accuracy": 1.0,
-      "fit_predict_seconds": 0.403
+      "validation_accuracy": 0.9966666666666667,
+      "fit_predict_seconds": 0.137
     },
     {
       "model": "svm_pixels",
       "validation_accuracy": 1.0,
-      "fit_predict_seconds": 1.214
+      "fit_predict_seconds": 1.08
     },
     {
       "model": "mlp_pixels",
-      "validation_accuracy": 0.9883720930232558,
-      "fit_predict_seconds": 0.705
+      "validation_accuracy": 0.9933333333333333,
+      "fit_predict_seconds": 0.24
     },
     {
       "model": "knn_pca",
-      "validation_accuracy": 1.0,
-      "fit_predict_seconds": 0.219
+      "validation_accuracy": 0.9966666666666667,
+      "fit_predict_seconds": 0.237
     },
     {
       "model": "svm_pca",
       "validation_accuracy": 1.0,
-      "fit_predict_seconds": 0.308
+      "fit_predict_seconds": 0.284
     },
     {
       "model": "mlp_pca",
-      "validation_accuracy": 0.9709302325581395,
-      "fit_predict_seconds": 0.641
+      "validation_accuracy": 0.99,
+      "fit_predict_seconds": 0.355
     }
   ],
   "classifiers": [
     {
       "model": "knn_pixels",
-      "test_accuracy": 1.0,
-      "test_samples": 273,
-      "predict_seconds": 0.05431310000130907,
+      "test_accuracy": 0.9366883116883117,
+      "test_samples": 616,
+      "predict_seconds": 0.05609936500002277,
       "confusion_matrix": [
         [
-          31,
+          64,
           0,
           0,
           0,
           0,
           0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          23,
-          0,
-          0,
-          0,
-          0,
-          0,
+          9,
           0,
           0
         ],
         [
           0,
-          0,
-          26,
-          0,
+          65,
           0,
           0,
           0,
+          0,
+          1,
           0,
           0
         ],
         [
           0,
           0,
-          0,
-          36,
-          0,
+          67,
           0,
           0,
           0,
+          0,
+          2,
           0
         ],
         [
           0,
           0,
           0,
+          84,
           0,
-          33,
           0,
           0,
           0,
@@ -106,9 +95,31 @@
           0,
           0,
           0,
+          60,
+          1,
           0,
-          31,
           0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          53,
+          0,
+          13,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          64,
           0,
           0
         ],
@@ -119,8 +130,8 @@
           0,
           0,
           0,
-          34,
           0,
+          74,
           0
         ],
         [
@@ -131,30 +142,19 @@
           0,
           0,
           0,
-          34,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          25
+          10,
+          46
         ]
       ]
     },
     {
       "model": "svm_pixels",
-      "test_accuracy": 1.0,
-      "test_samples": 273,
-      "predict_seconds": 0.20083240000531077,
+      "test_accuracy": 0.9561688311688312,
+      "test_samples": 616,
+      "predict_seconds": 0.2377220229999466,
       "confusion_matrix": [
         [
-          31,
+          73,
           0,
           0,
           0,
@@ -166,8 +166,19 @@
         ],
         [
           0,
-          23,
+          65,
           0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          69,
           0,
           0,
           0,
@@ -178,19 +189,8 @@
         [
           0,
           0,
-          26,
           0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          36,
+          84,
           0,
           0,
           0,
@@ -199,10 +199,10 @@
         ],
         [
           0,
+          1,
+          2,
           0,
-          0,
-          0,
-          33,
+          60,
           0,
           0,
           0,
@@ -214,8 +214,19 @@
           0,
           0,
           0,
-          31,
+          53,
           0,
+          13,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          64,
           0,
           0
         ],
@@ -226,8 +237,8 @@
           0,
           0,
           0,
-          34,
           0,
+          74,
           0
         ],
         [
@@ -238,42 +249,20 @@
           0,
           0,
           0,
-          34,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          25
+          9,
+          47
         ]
       ]
     },
     {
       "model": "mlp_pixels",
-      "test_accuracy": 0.978021978021978,
-      "test_samples": 273,
-      "predict_seconds": 0.005393899999035057,
+      "test_accuracy": 0.9366883116883117,
+      "test_samples": 616,
+      "predict_seconds": 0.0033373780000829356,
       "confusion_matrix": [
         [
-          26,
+          73,
           0,
-          0,
-          5,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          23,
           0,
           0,
           0,
@@ -284,8 +273,19 @@
         ],
         [
           0,
+          65,
           0,
-          26,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          4,
+          65,
           0,
           0,
           0,
@@ -297,7 +297,7 @@
           0,
           0,
           0,
-          36,
+          84,
           0,
           0,
           0,
@@ -305,25 +305,47 @@
           0
         ],
         [
-          0,
-          0,
-          0,
-          0,
-          33,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
           0,
           0,
           1,
-          30,
+          0,
+          59,
+          2,
           0,
           0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          14,
+          50,
+          0,
+          2,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          64,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          73,
           0
         ],
         [
@@ -333,280 +355,44 @@
           0,
           0,
           0,
-          34,
           0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          34,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          25
+          12,
+          44
         ]
       ]
     },
     {
       "model": "knn_pca",
-      "test_accuracy": 1.0,
-      "test_samples": 273,
-      "predict_seconds": 0.017585499997949228,
+      "test_accuracy": 0.9383116883116883,
+      "test_samples": 616,
+      "predict_seconds": 0.018846202999952766,
       "confusion_matrix": [
         [
-          31,
+          64,
           0,
           0,
           0,
           0,
           0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          23,
-          0,
-          0,
-          0,
-          0,
-          0,
+          9,
           0,
           0
         ],
         [
           0,
-          0,
-          26,
-          0,
+          65,
           0,
           0,
           0,
+          0,
+          1,
           0,
           0
         ],
         [
           0,
           0,
-          0,
-          36,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          33,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          31,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          34,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          34,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          25
-        ]
-      ]
-    },
-    {
-      "model": "svm_pca",
-      "test_accuracy": 1.0,
-      "test_samples": 273,
-      "predict_seconds": 0.03063510000356473,
-      "confusion_matrix": [
-        [
-          31,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          23,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          26,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          36,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          33,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          31,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          34,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          34,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          25
-        ]
-      ]
-    },
-    {
-      "model": "mlp_pca",
-      "test_accuracy": 0.9706959706959707,
-      "test_samples": 273,
-      "predict_seconds": 0.005491500000061933,
-      "confusion_matrix": [
-        [
-          31,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          23,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          25,
+          68,
           0,
           0,
           0,
@@ -618,7 +404,7 @@
           0,
           0,
           0,
-          36,
+          84,
           0,
           0,
           0,
@@ -630,7 +416,92 @@
           0,
           0,
           0,
-          33,
+          60,
+          1,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          53,
+          0,
+          13,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          64,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          74,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          46
+        ]
+      ]
+    },
+    {
+      "model": "svm_pca",
+      "test_accuracy": 0.9561688311688312,
+      "test_samples": 616,
+      "predict_seconds": 0.019879136999975344,
+      "confusion_matrix": [
+        [
+          73,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          65,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          69,
+          0,
+          0,
           0,
           0,
           0,
@@ -639,48 +510,242 @@
         [
           0,
           0,
+          0,
+          84,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          60,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          53,
+          0,
+          13,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          64,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          74,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          9,
+          47
+        ]
+      ]
+    },
+    {
+      "model": "mlp_pca",
+      "test_accuracy": 0.9253246753246753,
+      "test_samples": 616,
+      "predict_seconds": 0.0028547399999752088,
+      "confusion_matrix": [
+        [
+          70,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          65,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          59,
+          0,
+          0,
+          0,
+          0,
+          10,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          84,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          60,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          48,
+          0,
+          16,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          64,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          74,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          3,
           0,
           0,
           7,
-          24,
-          0,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          34,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          34,
-          0
-        ],
-        [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          25
+          46
         ]
       ]
+    }
+  ],
+  "pca_sweep": [
+    {
+      "components": 4,
+      "explained_variance": 0.3977205455303192,
+      "knn": 0.9833333333333333,
+      "svm": 0.9933333333333333,
+      "mlp": 0.9166666666666666
+    },
+    {
+      "components": 8,
+      "explained_variance": 0.5554987788200378,
+      "knn": 0.9933333333333333,
+      "svm": 1.0,
+      "mlp": 0.9966666666666667
+    },
+    {
+      "components": 16,
+      "explained_variance": 0.6963024735450745,
+      "knn": 0.99,
+      "svm": 1.0,
+      "mlp": 1.0
+    },
+    {
+      "components": 24,
+      "explained_variance": 0.7716729044914246,
+      "knn": 0.99,
+      "svm": 1.0,
+      "mlp": 1.0
+    },
+    {
+      "components": 32,
+      "explained_variance": 0.820968508720398,
+      "knn": 1.0,
+      "svm": 1.0,
+      "mlp": 0.99
+    },
+    {
+      "components": 48,
+      "explained_variance": 0.8791710734367371,
+      "knn": 0.9966666666666667,
+      "svm": 1.0,
+      "mlp": 0.9866666666666667
+    },
+    {
+      "components": 64,
+      "explained_variance": 0.9134562015533447,
+      "knn": 0.9966666666666667,
+      "svm": 1.0,
+      "mlp": 0.9333333333333333
+    },
+    {
+      "components": 96,
+      "explained_variance": 0.950745701789856,
+      "knn": 0.9933333333333333,
+      "svm": 1.0,
+      "mlp": 0.99
+    },
+    {
+      "components": 128,
+      "explained_variance": 0.9685803055763245,
+      "knn": 0.9966666666666667,
+      "svm": 1.0,
+      "mlp": 0.9933333333333333
     }
   ],
   "photos": [
@@ -688,10 +753,35 @@
       "image": "puzzle_01_angle.jpg",
       "puzzle": "puzzle_01",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "angle",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 76,
+      "curved_localized": false,
+      "fft_cell_size": 222.239651416122,
+      "hough_cell_size": 66.62281799316406,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 72,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -792,20 +882,41 @@
           1,
           2
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_01_straight.jpg",
       "puzzle": "puzzle_01",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 73.80299448384555,
+      "hough_cell_size": 73.88618469238281,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -906,23 +1017,44 @@
           1,
           2
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_01_uneven.jpg",
       "puzzle": "puzzle_01",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 36,
-      "occupancy_correct": 80,
-      "fft_cell_size": 100.0,
+      "condition": "uneven",
+      "planar_occupancy_correct": 80,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 62.22127659574468,
+      "hough_cell_size": 62.00236129760742,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": null
+      },
       "ocr_board": [
         [
-          4,
+          2,
           0,
           0,
           4,
@@ -1020,21 +1152,41 @@
           1,
           2
         ]
-      ],
-      "exact_board": false,
-      "solved": false,
-      "correct_solution": false,
-      "solve_error": "Duplicate givens in a row, column or box; review OCR.",
-      "end_to_end_correct": false
+      ]
     },
     {
       "image": "puzzle_02_angle.jpg",
       "puzzle": "puzzle_02",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 34,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "angle",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 72,
+      "curved_localized": false,
+      "fft_cell_size": 156.8663594470046,
+      "hough_cell_size": 64.89881896972656,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 71,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -1135,20 +1287,41 @@
           3,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_02_straight.jpg",
       "puzzle": "puzzle_02",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 34,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 73.66861598440545,
+      "hough_cell_size": 73.48716735839844,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -1249,20 +1422,41 @@
           3,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_02_uneven.jpg",
       "puzzle": "puzzle_02",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 34,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "uneven",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 62.49772752466467,
+      "hough_cell_size": 62.57183074951172,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -1363,20 +1557,41 @@
           3,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_03_angle.jpg",
       "puzzle": "puzzle_03",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 31,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "angle",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 49,
+      "curved_localized": false,
+      "fft_cell_size": 171.66565349544072,
+      "hough_cell_size": 68.02664947509766,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 42,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           2,
@@ -1477,20 +1692,41 @@
           2,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_03_straight.jpg",
       "puzzle": "puzzle_03",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 31,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 74.81914893617022,
+      "hough_cell_size": 74.86378479003906,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           2,
@@ -1591,20 +1827,41 @@
           2,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_03_uneven.jpg",
       "puzzle": "puzzle_03",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 31,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "uneven",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_error": "Curved boundary has a degenerate side.",
+      "curved_localized": false,
+      "fft_cell_size": 58.765957446808514,
+      "hough_cell_size": 58.63331985473633,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": null,
+        "error": "Curved boundary has a degenerate side."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           2,
@@ -1705,20 +1962,41 @@
           2,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_04_angle.jpg",
       "puzzle": "puzzle_04",
       "split": "validation",
-      "candidate_returned": true,
-      "occupied_cells": 34,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "angle",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 76,
+      "curved_localized": false,
+      "fft_cell_size": 150.1831501831502,
+      "hough_cell_size": 66.7276611328125,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 73,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -1819,20 +2097,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_04_straight.jpg",
       "puzzle": "puzzle_04",
       "split": "validation",
-      "candidate_returned": true,
-      "occupied_cells": 34,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 74.80526315789473,
+      "hough_cell_size": 75.13223266601562,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -1933,20 +2232,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_04_uneven.jpg",
       "puzzle": "puzzle_04",
       "split": "validation",
-      "candidate_returned": true,
-      "occupied_cells": 34,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "uneven",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 57.25,
+      "hough_cell_size": 57.58628845214844,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -2047,20 +2367,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_05_angle.jpg",
       "puzzle": "puzzle_05",
       "split": "test",
-      "candidate_returned": true,
-      "occupied_cells": 33,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "angle",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 66,
+      "curved_localized": false,
+      "fft_cell_size": 151.23308270676694,
+      "hough_cell_size": 70.42337036132812,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 62,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -2161,20 +2502,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_05_straight.jpg",
       "puzzle": "puzzle_05",
       "split": "test",
-      "candidate_returned": true,
-      "occupied_cells": 33,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 69.28372093023256,
+      "hough_cell_size": 69.1146469116211,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -2275,20 +2637,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_05_uneven.jpg",
       "puzzle": "puzzle_05",
       "split": "test",
-      "candidate_returned": true,
-      "occupied_cells": 33,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "uneven",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 44,
+      "curved_localized": false,
+      "fft_cell_size": 60.12765957446808,
+      "hough_cell_size": 60.26730728149414,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 37,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -2389,20 +2772,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_06_straight.jpg",
       "puzzle": "puzzle_06",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 97.19074421513446,
+      "hough_cell_size": 97.81072998046875,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           8,
@@ -2503,20 +2907,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_07_straight.jpg",
       "puzzle": "puzzle_07",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 100.44155844155844,
+      "hough_cell_size": 100.98370361328125,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": "No solution; review recognized givens."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -2617,20 +3042,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_08_straight.jpg",
       "puzzle": "puzzle_08",
       "split": "train",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 99.43589743589743,
+      "hough_cell_size": 99.65875244140625,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -2731,20 +3177,41 @@
           0,
           5
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_09_straight.jpg",
       "puzzle": "puzzle_09",
       "split": "validation",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 95.20879120879121,
+      "hough_cell_size": 95.51284790039062,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -2845,20 +3312,41 @@
           8,
           4
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_10_straight.jpg",
       "puzzle": "puzzle_10",
       "split": "validation",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 93.67610748002906,
+      "hough_cell_size": 94.09883117675781,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 78,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           1,
@@ -2959,20 +3447,41 @@
           0,
           5
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_11_straight.jpg",
       "puzzle": "puzzle_11",
       "split": "test",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 77,
+      "curved_localized": true,
+      "fft_cell_size": 95.27336860670195,
+      "hough_cell_size": 95.59431457519531,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 75,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -3073,20 +3582,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_12_straight.jpg",
       "puzzle": "puzzle_12",
       "split": "test",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 99.31645569620252,
+      "hough_cell_size": 99.4764404296875,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           5,
@@ -3187,20 +3717,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_13_straight.jpg",
       "puzzle": "puzzle_13",
       "split": "test",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 99.0126582278481,
+      "hough_cell_size": 99.3292007446289,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           3,
@@ -3301,20 +3852,41 @@
           3,
           6
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_14_straight.jpg",
       "puzzle": "puzzle_14",
       "split": "test",
-      "candidate_returned": true,
-      "occupied_cells": 35,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 97.08048780487805,
+      "hough_cell_size": 97.62908172607422,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -3415,20 +3987,41 @@
           0,
           0
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
     },
     {
       "image": "puzzle_15_straight.jpg",
       "puzzle": "puzzle_15",
       "split": "test",
-      "candidate_returned": true,
-      "occupied_cells": 34,
-      "occupancy_correct": 81,
-      "fft_cell_size": 100.0,
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 80,
+      "curved_localized": true,
+      "fft_cell_size": 95.3032581453634,
+      "hough_cell_size": 95.21918487548828,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
       "ocr_board": [
         [
           0,
@@ -3529,17 +4122,2943 @@
           0,
           2
         ]
-      ],
-      "exact_board": true,
-      "solved": true,
-      "correct_solution": true,
-      "end_to_end_correct": true
+      ]
+    },
+    {
+      "image": "puzzle_16_angle.jpg",
+      "puzzle": "puzzle_16",
+      "split": "train",
+      "condition": "angle",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 48.170212765957444,
+      "hough_cell_size": 44.61017608642578,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "ocr_board": [
+        [
+          0,
+          0,
+          9,
+          2,
+          0,
+          3,
+          0,
+          6,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0,
+          0,
+          6,
+          4,
+          0,
+          7
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          1,
+          7,
+          0,
+          0,
+          4
+        ],
+        [
+          1,
+          9,
+          0,
+          3,
+          0,
+          0,
+          6,
+          5,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          5,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          1,
+          0,
+          0,
+          4,
+          5,
+          0,
+          3
+        ],
+        [
+          9,
+          0,
+          4,
+          0,
+          0,
+          2,
+          7,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_16_curved.jpg",
+      "puzzle": "puzzle_16",
+      "split": "train",
+      "condition": "curved",
+      "planar_occupancy_correct": 79,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 49.046554530656536,
+      "hough_cell_size": 47.40017318725586,
+      "crop_geometry": "curved",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 76,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "ocr_board": [
+        [
+          0,
+          0,
+          9,
+          2,
+          0,
+          3,
+          0,
+          6,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0,
+          0,
+          6,
+          4,
+          0,
+          7
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          1,
+          7,
+          0,
+          0,
+          4
+        ],
+        [
+          1,
+          9,
+          0,
+          3,
+          0,
+          0,
+          6,
+          5,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          5,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          1,
+          0,
+          0,
+          4,
+          5,
+          0,
+          3
+        ],
+        [
+          9,
+          0,
+          4,
+          0,
+          0,
+          2,
+          7,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_16_straight.jpg",
+      "puzzle": "puzzle_16",
+      "split": "train",
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 45.33303471444569,
+      "hough_cell_size": 45.07403564453125,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "ocr_board": [
+        [
+          0,
+          0,
+          9,
+          2,
+          0,
+          3,
+          0,
+          6,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0,
+          0,
+          6,
+          4,
+          0,
+          7
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          1,
+          7,
+          0,
+          0,
+          4
+        ],
+        [
+          1,
+          9,
+          0,
+          3,
+          0,
+          0,
+          6,
+          5,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          5,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          1,
+          0,
+          0,
+          4,
+          5,
+          0,
+          3
+        ],
+        [
+          9,
+          0,
+          4,
+          0,
+          0,
+          2,
+          7,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_16_uneven.jpg",
+      "puzzle": "puzzle_16",
+      "split": "train",
+      "condition": "uneven",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 48.20967741935484,
+      "hough_cell_size": 47.75437927246094,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "ocr_board": [
+        [
+          0,
+          0,
+          9,
+          2,
+          0,
+          3,
+          0,
+          6,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0,
+          0,
+          6,
+          4,
+          0,
+          7
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          1,
+          7,
+          0,
+          0,
+          4
+        ],
+        [
+          1,
+          9,
+          0,
+          3,
+          0,
+          0,
+          6,
+          5,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          6,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          5,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          1,
+          0,
+          0,
+          4,
+          5,
+          0,
+          3
+        ],
+        [
+          9,
+          0,
+          4,
+          0,
+          0,
+          2,
+          7,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_17_angle.jpg",
+      "puzzle": "puzzle_17",
+      "split": "test",
+      "condition": "angle",
+      "planar_occupancy_correct": 80,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 41.697435897435895,
+      "hough_cell_size": 42.60458755493164,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 78,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": "No solution; review recognized givens."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 78,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "ocr_board": [
+        [
+          0,
+          1,
+          0,
+          2,
+          9,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          3,
+          4,
+          0,
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          3,
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          6,
+          0,
+          0,
+          8,
+          9
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          7
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          8,
+          5,
+          4,
+          1,
+          3
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          4,
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          1,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_17_curved.jpg",
+      "puzzle": "puzzle_17",
+      "split": "test",
+      "condition": "curved",
+      "planar_error": "No Hough line close enough to a contour side.",
+      "planar_localized": false,
+      "curved_occupancy_correct": 78,
+      "curved_localized": true,
+      "crop_geometry": "curved",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": null,
+        "error": "No Hough line close enough to a contour side."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 78,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "auto": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 78,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "ocr_board": [
+        [
+          0,
+          1,
+          0,
+          2,
+          9,
+          0,
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          3,
+          4,
+          0,
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          3,
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          6,
+          0,
+          0,
+          8,
+          9
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          8,
+          5,
+          4,
+          1,
+          3
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          4,
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_17_straight.jpg",
+      "puzzle": "puzzle_17",
+      "split": "test",
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 80,
+      "curved_localized": true,
+      "fft_cell_size": 44.31668533034714,
+      "hough_cell_size": 44.11756896972656,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "ocr_board": [
+        [
+          0,
+          1,
+          0,
+          2,
+          9,
+          0,
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          3,
+          4,
+          0,
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          3,
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          6,
+          0,
+          0,
+          8,
+          9
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          7
+        ],
+        [
+          7,
+          0,
+          0,
+          0,
+          8,
+          5,
+          4,
+          1,
+          3
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          4,
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          1,
+          7,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_17_uneven.jpg",
+      "puzzle": "puzzle_17",
+      "split": "test",
+      "condition": "uneven",
+      "planar_occupancy_correct": 78,
+      "planar_localized": true,
+      "curved_occupancy_correct": 78,
+      "curved_localized": true,
+      "fft_cell_size": 49.35543113101903,
+      "hough_cell_size": 49.261878967285156,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 78,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 78,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 78,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "ocr_board": [
+        [
+          0,
+          1,
+          0,
+          2,
+          9,
+          0,
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          3,
+          4,
+          0,
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          0,
+          3,
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          6,
+          0,
+          0,
+          8,
+          9
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          8,
+          5,
+          4,
+          1,
+          3
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          4,
+          3,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_18_angle.jpg",
+      "puzzle": "puzzle_18",
+      "split": "validation",
+      "condition": "angle",
+      "planar_occupancy_correct": 80,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 113.8583850931677,
+      "hough_cell_size": 40.76239776611328,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": "No solution; review recognized givens."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "ocr_board": [
+        [
+          1,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          7,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0,
+          7,
+          0,
+          5,
+          1,
+          0
+        ],
+        [
+          0,
+          9,
+          4,
+          6,
+          0,
+          5,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          2,
+          7
+        ],
+        [
+          0,
+          0,
+          6,
+          7,
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          9,
+          6,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0,
+          0,
+          8,
+          6,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          2,
+          6,
+          0,
+          0,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_18_curved.jpg",
+      "puzzle": "puzzle_18",
+      "split": "validation",
+      "condition": "curved",
+      "planar_error": "No suitable four-sided grid contour found.",
+      "planar_localized": false,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "crop_geometry": "curved",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": null,
+        "error": "No suitable four-sided grid contour found."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "ocr_board": [
+        [
+          1,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          7,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0,
+          7,
+          0,
+          5,
+          1,
+          0
+        ],
+        [
+          0,
+          9,
+          4,
+          6,
+          0,
+          5,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          2,
+          7
+        ],
+        [
+          0,
+          0,
+          6,
+          7,
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          9,
+          6,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0,
+          0,
+          8,
+          6,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          2,
+          6,
+          0,
+          0,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_18_straight.jpg",
+      "puzzle": "puzzle_18",
+      "split": "validation",
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 47.78947368421053,
+      "hough_cell_size": 47.79917526245117,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "ocr_board": [
+        [
+          1,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          7,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0,
+          7,
+          0,
+          5,
+          1,
+          0
+        ],
+        [
+          0,
+          9,
+          4,
+          6,
+          0,
+          5,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          2,
+          7
+        ],
+        [
+          0,
+          0,
+          6,
+          7,
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          9,
+          6,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0,
+          0,
+          8,
+          6,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          2,
+          6,
+          0,
+          0,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_18_uneven.jpg",
+      "puzzle": "puzzle_18",
+      "split": "validation",
+      "condition": "uneven",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 56.2518115942029,
+      "hough_cell_size": 55.23521041870117,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": true,
+        "end_to_end_correct": true,
+        "correct_cells": 81,
+        "error": null
+      },
+      "ocr_board": [
+        [
+          1,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          7,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0,
+          7,
+          0,
+          5,
+          1,
+          0
+        ],
+        [
+          0,
+          9,
+          4,
+          6,
+          0,
+          5,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          2,
+          7
+        ],
+        [
+          0,
+          0,
+          6,
+          7,
+          2,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          9,
+          6,
+          5,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0,
+          0,
+          8,
+          6,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          2,
+          6,
+          0,
+          0,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_19_angle.jpg",
+      "puzzle": "puzzle_19",
+      "split": "test",
+      "condition": "angle",
+      "planar_occupancy_correct": 80,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 30.634331006743167,
+      "hough_cell_size": 37.52397918701172,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 76,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 74,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 76,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "ocr_board": [
+        [
+          4,
+          0,
+          2,
+          8,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          8,
+          2,
+          0,
+          3,
+          0,
+          7,
+          8
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          3,
+          4
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          9,
+          3,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          9,
+          0,
+          5,
+          0,
+          0,
+          8,
+          0
+        ],
+        [
+          2,
+          6,
+          0,
+          4,
+          0,
+          0,
+          0,
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_19_curved.jpg",
+      "puzzle": "puzzle_19",
+      "split": "test",
+      "condition": "curved",
+      "planar_error": "No Hough line close enough to a contour side.",
+      "planar_localized": false,
+      "curved_occupancy_correct": 74,
+      "curved_localized": false,
+      "crop_geometry": "curved",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": null,
+        "error": "No Hough line close enough to a contour side."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 69,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 69,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "ocr_board": [
+        [
+          4,
+          0,
+          2,
+          8,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          8,
+          2,
+          0,
+          3,
+          0,
+          7,
+          8
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          3,
+          4
+        ],
+        [
+          9,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          5,
+          0,
+          0,
+          8,
+          0
+        ],
+        [
+          5,
+          8,
+          0,
+          4,
+          0,
+          0,
+          0,
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_19_straight.jpg",
+      "puzzle": "puzzle_19",
+      "split": "test",
+      "condition": "straight",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 42.45419932810751,
+      "hough_cell_size": 42.485740661621094,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 74,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 73,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 74,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "ocr_board": [
+        [
+          4,
+          0,
+          2,
+          8,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          8,
+          2,
+          0,
+          3,
+          0,
+          7,
+          8
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          3,
+          4
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          8,
+          3,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          5,
+          0,
+          0,
+          8,
+          0
+        ],
+        [
+          5,
+          8,
+          0,
+          4,
+          0,
+          0,
+          0,
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_19_uneven.jpg",
+      "puzzle": "puzzle_19",
+      "split": "test",
+      "condition": "uneven",
+      "planar_occupancy_correct": 81,
+      "planar_localized": true,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "fft_cell_size": 50.765957446808514,
+      "hough_cell_size": 50.33158493041992,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 74,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 74,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 74,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "ocr_board": [
+        [
+          4,
+          0,
+          2,
+          8,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          8,
+          2,
+          0,
+          3,
+          0,
+          7,
+          8
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          3,
+          4
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          0,
+          0,
+          7,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          8,
+          3,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          8,
+          0,
+          5,
+          0,
+          0,
+          8,
+          0
+        ],
+        [
+          5,
+          8,
+          0,
+          4,
+          0,
+          0,
+          0,
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_20_angle.jpg",
+      "puzzle": "puzzle_20",
+      "split": "test",
+      "condition": "angle",
+      "planar_occupancy_correct": 79,
+      "planar_localized": true,
+      "curved_occupancy_correct": 80,
+      "curved_localized": true,
+      "fft_cell_size": 40.53897707231041,
+      "hough_cell_size": 50.19335174560547,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 79,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 79,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "ocr_board": [
+        [
+          0,
+          0,
+          6,
+          0,
+          0,
+          8,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          4,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          3,
+          7,
+          9,
+          8
+        ],
+        [
+          7,
+          0,
+          3,
+          0,
+          0,
+          1,
+          2,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          7,
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          1,
+          2,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          9,
+          0,
+          5,
+          1,
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_20_curved.jpg",
+      "puzzle": "puzzle_20",
+      "split": "test",
+      "condition": "curved",
+      "planar_error": "No suitable four-sided grid contour found.",
+      "planar_localized": false,
+      "curved_occupancy_correct": 81,
+      "curved_localized": true,
+      "crop_geometry": "curved",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": null,
+        "error": "No suitable four-sided grid contour found."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 79,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 79,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "ocr_board": [
+        [
+          0,
+          0,
+          6,
+          0,
+          0,
+          8,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          4,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          3,
+          7,
+          9,
+          8
+        ],
+        [
+          1,
+          0,
+          3,
+          0,
+          0,
+          1,
+          2,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          7,
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          1,
+          2,
+          0,
+          4,
+          0,
+          7
+        ],
+        [
+          0,
+          7,
+          4,
+          9,
+          0,
+          5,
+          1,
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_20_straight.jpg",
+      "puzzle": "puzzle_20",
+      "split": "test",
+      "condition": "straight",
+      "planar_occupancy_correct": 80,
+      "planar_localized": true,
+      "curved_occupancy_correct": 80,
+      "curved_localized": true,
+      "fft_cell_size": 48.08333333333333,
+      "hough_cell_size": 48.24346923828125,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": null
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": null
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 80,
+        "error": null
+      },
+      "ocr_board": [
+        [
+          0,
+          0,
+          6,
+          0,
+          0,
+          8,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          4,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          3,
+          7,
+          9,
+          8
+        ],
+        [
+          7,
+          0,
+          3,
+          0,
+          0,
+          1,
+          2,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          7,
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          1,
+          2,
+          0,
+          4,
+          0,
+          7
+        ],
+        [
+          0,
+          0,
+          4,
+          9,
+          0,
+          5,
+          1,
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "image": "puzzle_20_uneven.jpg",
+      "puzzle": "puzzle_20",
+      "split": "test",
+      "condition": "uneven",
+      "planar_occupancy_correct": 77,
+      "planar_localized": true,
+      "curved_occupancy_correct": 75,
+      "curved_localized": false,
+      "fft_cell_size": 50.24367301231803,
+      "hough_cell_size": 49.70315170288086,
+      "crop_geometry": "planar",
+      "planar": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 77,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "curved": {
+        "geometry": "curved",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 72,
+        "error": "Duplicate givens in a row, column or box; review OCR."
+      },
+      "auto": {
+        "geometry": "planar",
+        "exact_board": false,
+        "end_to_end_correct": false,
+        "correct_cells": 77,
+        "error": "Multiple solutions; review missing givens."
+      },
+      "ocr_board": [
+        [
+          0,
+          0,
+          6,
+          0,
+          0,
+          8,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          4,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          0,
+          3,
+          7,
+          9,
+          8
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          0,
+          1,
+          2,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          6,
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          8,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          1,
+          2,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          4,
+          9,
+          0,
+          0,
+          1,
+          2,
+          0
+        ]
+      ]
     }
   ],
-  "total_photos": 25,
-  "distinct_puzzles": 15,
-  "candidate_grid_count": 25,
-  "end_to_end_correct": 24,
-  "test_photos": 8,
-  "test_end_to_end_correct": 8
+  "total_photos": 45,
+  "distinct_puzzles": 20,
+  "localized_threshold": 77,
+  "by_condition": {
+    "straight": {
+      "photos": 20,
+      "planar_localized": 20,
+      "curved_localized": 20,
+      "planar": 18,
+      "curved": 13,
+      "auto": 18
+    },
+    "angle": {
+      "photos": 10,
+      "planar_localized": 10,
+      "curved_localized": 5,
+      "planar": 6,
+      "curved": 2,
+      "auto": 7
+    },
+    "uneven": {
+      "photos": 10,
+      "planar_localized": 10,
+      "curved_localized": 7,
+      "planar": 6,
+      "curved": 5,
+      "auto": 6
+    },
+    "curved": {
+      "photos": 5,
+      "planar_localized": 1,
+      "curved_localized": 4,
+      "planar": 0,
+      "curved": 2,
+      "auto": 2
+    },
+    "all": {
+      "photos": 45,
+      "planar_localized": 41,
+      "curved_localized": 36,
+      "planar": 30,
+      "curved": 22,
+      "auto": 33
+    }
+  },
+  "test": {
+    "photos": 20,
+    "planar_localized": 17,
+    "curved_localized": 16,
+    "planar": 9,
+    "curved": 4,
+    "auto": 9
+  },
+  "test_by_condition": {
+    "straight": {
+      "photos": 9,
+      "planar_localized": 9,
+      "curved_localized": 9,
+      "planar": 7,
+      "curved": 4,
+      "auto": 7
+    },
+    "angle": {
+      "photos": 4,
+      "planar_localized": 4,
+      "curved_localized": 3,
+      "planar": 1,
+      "curved": 0,
+      "auto": 1
+    },
+    "uneven": {
+      "photos": 4,
+      "planar_localized": 4,
+      "curved_localized": 2,
+      "planar": 1,
+      "curved": 0,
+      "auto": 1
+    },
+    "curved": {
+      "photos": 3,
+      "planar_localized": 0,
+      "curved_localized": 2,
+      "planar": 0,
+      "curved": 0,
+      "auto": 0
+    }
+  },
+  "fourier": {
+    "photos": 30,
+    "median_relative_error": 0.003253065175979261,
+    "within_10_percent": 30,
+    "pairs": [
+      {
+        "image": "puzzle_01_straight.jpg",
+        "fft": 73.80299448384555,
+        "hough": 73.88618469238281
+      },
+      {
+        "image": "puzzle_01_uneven.jpg",
+        "fft": 62.22127659574468,
+        "hough": 62.00236129760742
+      },
+      {
+        "image": "puzzle_02_straight.jpg",
+        "fft": 73.66861598440545,
+        "hough": 73.48716735839844
+      },
+      {
+        "image": "puzzle_02_uneven.jpg",
+        "fft": 62.49772752466467,
+        "hough": 62.57183074951172
+      },
+      {
+        "image": "puzzle_03_straight.jpg",
+        "fft": 74.81914893617022,
+        "hough": 74.86378479003906
+      },
+      {
+        "image": "puzzle_03_uneven.jpg",
+        "fft": 58.765957446808514,
+        "hough": 58.63331985473633
+      },
+      {
+        "image": "puzzle_04_straight.jpg",
+        "fft": 74.80526315789473,
+        "hough": 75.13223266601562
+      },
+      {
+        "image": "puzzle_04_uneven.jpg",
+        "fft": 57.25,
+        "hough": 57.58628845214844
+      },
+      {
+        "image": "puzzle_05_straight.jpg",
+        "fft": 69.28372093023256,
+        "hough": 69.1146469116211
+      },
+      {
+        "image": "puzzle_05_uneven.jpg",
+        "fft": 60.12765957446808,
+        "hough": 60.26730728149414
+      },
+      {
+        "image": "puzzle_06_straight.jpg",
+        "fft": 97.19074421513446,
+        "hough": 97.81072998046875
+      },
+      {
+        "image": "puzzle_07_straight.jpg",
+        "fft": 100.44155844155844,
+        "hough": 100.98370361328125
+      },
+      {
+        "image": "puzzle_08_straight.jpg",
+        "fft": 99.43589743589743,
+        "hough": 99.65875244140625
+      },
+      {
+        "image": "puzzle_09_straight.jpg",
+        "fft": 95.20879120879121,
+        "hough": 95.51284790039062
+      },
+      {
+        "image": "puzzle_10_straight.jpg",
+        "fft": 93.67610748002906,
+        "hough": 94.09883117675781
+      },
+      {
+        "image": "puzzle_11_straight.jpg",
+        "fft": 95.27336860670195,
+        "hough": 95.59431457519531
+      },
+      {
+        "image": "puzzle_12_straight.jpg",
+        "fft": 99.31645569620252,
+        "hough": 99.4764404296875
+      },
+      {
+        "image": "puzzle_13_straight.jpg",
+        "fft": 99.0126582278481,
+        "hough": 99.3292007446289
+      },
+      {
+        "image": "puzzle_14_straight.jpg",
+        "fft": 97.08048780487805,
+        "hough": 97.62908172607422
+      },
+      {
+        "image": "puzzle_15_straight.jpg",
+        "fft": 95.3032581453634,
+        "hough": 95.21918487548828
+      },
+      {
+        "image": "puzzle_16_straight.jpg",
+        "fft": 45.33303471444569,
+        "hough": 45.07403564453125
+      },
+      {
+        "image": "puzzle_16_uneven.jpg",
+        "fft": 48.20967741935484,
+        "hough": 47.75437927246094
+      },
+      {
+        "image": "puzzle_17_straight.jpg",
+        "fft": 44.31668533034714,
+        "hough": 44.11756896972656
+      },
+      {
+        "image": "puzzle_17_uneven.jpg",
+        "fft": 49.35543113101903,
+        "hough": 49.261878967285156
+      },
+      {
+        "image": "puzzle_18_straight.jpg",
+        "fft": 47.78947368421053,
+        "hough": 47.79917526245117
+      },
+      {
+        "image": "puzzle_18_uneven.jpg",
+        "fft": 56.2518115942029,
+        "hough": 55.23521041870117
+      },
+      {
+        "image": "puzzle_19_straight.jpg",
+        "fft": 42.45419932810751,
+        "hough": 42.485740661621094
+      },
+      {
+        "image": "puzzle_19_uneven.jpg",
+        "fft": 50.765957446808514,
+        "hough": 50.33158493041992
+      },
+      {
+        "image": "puzzle_20_straight.jpg",
+        "fft": 48.08333333333333,
+        "hough": 48.24346923828125
+      },
+      {
+        "image": "puzzle_20_uneven.jpg",
+        "fft": 50.24367301231803,
+        "hough": 49.70315170288086
+      }
+    ]
+  }
 }

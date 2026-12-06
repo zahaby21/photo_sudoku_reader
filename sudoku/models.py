@@ -15,24 +15,30 @@ from .vision import normalize_digit
 SEED = 4603
 
 
-def synthetic_digits(per_digit=180, seed=SEED):
+def synthetic_digits(per_digit=240, seed=SEED):
+    """cv2.putText digits: six Hershey families, upright and italic, with condensed
+    widths, stroke weights, rotation, shear, blur and noise for unseen printed fonts."""
     rng = np.random.default_rng(seed)
     fonts = [cv.FONT_HERSHEY_SIMPLEX, cv.FONT_HERSHEY_PLAIN, cv.FONT_HERSHEY_DUPLEX,
              cv.FONT_HERSHEY_COMPLEX, cv.FONT_HERSHEY_TRIPLEX, cv.FONT_HERSHEY_COMPLEX_SMALL]
     images, labels = [], []
     for digit in range(1, 10):
         for i in range(per_digit):
-            image = np.zeros((64,64), np.uint8)
-            font = fonts[i % len(fonts)]
-            scale = rng.uniform(1.1,1.9) * (1.6 if font == cv.FONT_HERSHEY_PLAIN else 1)
-            thickness = int(rng.integers(1,4))
+            image = np.zeros((96,96), np.uint8)
+            font = fonts[i % len(fonts)] | (cv.FONT_ITALIC if rng.random() < .2 else 0)
+            scale = rng.uniform(1.6,2.6) * (1.6 if font & 15 == cv.FONT_HERSHEY_PLAIN else 1)
+            thickness = int(rng.integers(1,7))
             (w,h), _ = cv.getTextSize(str(digit),font,scale,thickness)
-            cv.putText(image,str(digit),((64-w)//2,(64+h)//2),font,scale,255,thickness,cv.LINE_AA)
-            affine = cv.getRotationMatrix2D((32,32),rng.uniform(-9,9),rng.uniform(.9,1.05))
-            affine[0,1] += rng.uniform(-.1,.1)
-            image = cv.warpAffine(image,affine,(64,64))
-            image = cv.GaussianBlur(image,(3,3),float(rng.uniform(.1,.9)))
-            image = np.clip(image.astype(float)+rng.normal(0,8,image.shape),0,255).astype(np.uint8)
+            cv.putText(image,str(digit),((96-w)//2,(96+h)//2),font,scale,255,thickness,cv.LINE_AA)
+            # Condensed / wide faces: scale x independently before rotation and shear.
+            squeeze = rng.uniform(.55,1.15)
+            affine = cv.getRotationMatrix2D((48,48),rng.uniform(-8,8),rng.uniform(.9,1.05))
+            affine[0,:2] *= squeeze
+            affine[0,2] += 48*(1-squeeze)
+            affine[0,1] += rng.uniform(-.12,.12)
+            image = cv.warpAffine(image,affine,(96,96))
+            image = cv.GaussianBlur(image,(3,3),float(rng.uniform(.1,1.2)))
+            image = np.clip(image.astype(float)+rng.normal(0,10,image.shape),0,255).astype(np.uint8)
             _, mask = cv.threshold(image,70,255,cv.THRESH_BINARY)
             images.append(normalize_digit(mask))
             labels.append(digit)
@@ -91,3 +97,25 @@ def recognize(model, result):
         with threadpool_limits(limits=2):
             board[occupied] = model.predict(features(result['digits'][occupied.ravel()]))
     return board
+
+
+def pca_sweep(train_images, train_labels, validation_images, validation_labels,
+              components=(4, 8, 16, 24, 32, 48, 64, 96, 128)):
+    """Validation accuracy against PCA dimension, plus cumulative explained variance."""
+    x, xv = features(train_images), features(validation_images)
+    scaler = StandardScaler().fit(x)
+    xs, xvs = scaler.transform(x), scaler.transform(xv)
+    full = PCA(n_components=max(components), random_state=SEED).fit(xs)
+    variance = np.cumsum(full.explained_variance_ratio_)
+    rows = []
+    with threadpool_limits(limits=2):
+        for k in components:
+            z, zv = full.transform(xs)[:, :k], full.transform(xvs)[:, :k]
+            row = {'components': k, 'explained_variance': float(variance[k-1])}
+            for kind, model in (('knn', KNeighborsClassifier(n_neighbors=3, weights='distance')),
+                                ('svm', SVC(C=8, gamma='scale')),
+                                ('mlp', MLPClassifier(hidden_layer_sizes=(64,), max_iter=150,
+                                                      early_stopping=True, random_state=SEED))):
+                row[kind] = float(accuracy_score(validation_labels, model.fit(z, train_labels).predict(zv)))
+            rows.append(row)
+    return rows
