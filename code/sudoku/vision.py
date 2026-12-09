@@ -1,7 +1,8 @@
-"""Morphology, connected components, Fourier grid checks and curved-page correction."""
+"""Morphology, connected components, Fourier grid checks and local cell alignment."""
 import cv2 as cv
 import numpy as np
 from . import checkpoint as cp
+from .local_grid import recover_grid
 
 N = cp.WARP_SIZE
 
@@ -19,7 +20,7 @@ def normalize_digit(mask, size=28):
     return out
 
 
-def clean_cell(cell):
+def _cell_evidence(cell):
     gray = cv.cvtColor(cell, cv.COLOR_BGR2GRAY) if cell.ndim == 3 else cell
     gray = cv.GaussianBlur(gray, (3, 3), 0)
     mask = cv.adaptiveThreshold(gray, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C,
@@ -29,33 +30,67 @@ def clean_cell(cell):
     horizontal = cv.morphologyEx(mask, cv.MORPH_OPEN, np.ones((1, max(9, w//2)), np.uint8))
     vertical = cv.morphologyEx(mask, cv.MORPH_OPEN, np.ones((max(9, h//2), 1), np.uint8))
     mask = cv.subtract(mask, cv.bitwise_or(horizontal, vertical))
-    # Phone-screen cracks and long diagonal shadows can cross an otherwise empty
-    # cell. They are longer than a centered printed glyph. The length threshold
-    # is fixed from training/validation photos (06/07/10), independent of test labels.
-    segments = cv.HoughLinesP(mask,1,np.pi/180,20,minLineLength=int(min(h,w)*.60),maxLineGap=6)
-    if segments is not None:
-        for x0,y0,x1,y1 in segments.reshape(-1,4):
-            angle = abs(np.degrees(np.arctan2(y1-y0,x1-x0))) % 180
-            if 20 < angle < 75 or 105 < angle < 160:
-                cv.line(mask,(x0,y0),(x1,y1),0,5)
+    # A screen crack crosses cell borders. Length alone also selects the
+    # diagonal stroke of a large 7, so only erase segments reaching two sides.
+    # Standard Hough peaks give rho/theta. Recover finite segments by
+    # projecting the foreground points that support each diagonal line.
+    lines = cv.HoughLines(mask, 1, np.pi/180, 40)
+    edge = round(min(h, w)*.14)
+    ys, xs = np.nonzero(mask)
+    def nearby_sides(x, y):
+        return {side for side, distance in enumerate((x, y, w-1-x, h-1-y))
+                if distance <= edge}
+    if lines is not None:
+        for rho, theta in lines.reshape(-1, 2)[:30]:
+            angle = (np.degrees(theta)+90) % 180
+            if not (20 < angle < 75 or 105 < angle < 160):
+                continue
+            normal = np.array([np.cos(theta), np.sin(theta)])
+            direction = np.array([-normal[1], normal[0]])
+            points = np.column_stack((xs, ys))
+            points = points[np.abs(points @ normal-rho) <= 1.0]
+            if len(points) < 2:
+                continue
+            t = np.sort(points @ direction)
+            for segment in np.split(t, np.flatnonzero(np.diff(t) > 6)+1):
+                if not len(segment) or segment[-1]-segment[0] < .60*min(h,w):
+                    continue
+                a, b = np.rint(rho*normal+segment[[0,-1],None]*direction).astype(int)
+                start, end = nearby_sides(*a), nearby_sides(*b)
+                if start and end and not (start & end):
+                    cv.line(mask, tuple(a), tuple(b), 0, 3)
     margin = max(2, round(min(h, w)*.08))
     mask[:margin] = mask[-margin:] = 0
     mask[:, :margin] = mask[:, -margin:] = 0
     mask = cv.morphologyEx(mask, cv.MORPH_OPEN, np.ones((2, 2), np.uint8))
     count, labels, stats, centroids = cv.connectedComponentsWithStats(mask, 8)
+    # Dark strokes persist at a smaller spatial scale than a soft shadow edge.
+    # Use local contrast as evidence and retain the adaptive mask for the glyph shape.
+    contrast = cv.subtract(cv.morphologyEx(gray, cv.MORPH_CLOSE,
+                               cv.getStructuringElement(cv.MORPH_ELLIPSE, (15, 15))), gray)
     candidates = []
+    weak_ink = False
     for i in range(1, count):
         x, y, bw, bh, area = stats[i]
         cx, cy = centroids[i]
-        if (area >= h*w*.012 and area/max(1,bw*bh) >= .30
+        if (area >= h*w*.012 and area/max(1,bw*bh) >= .22
                 and bh >= h*.18 and bh < h*.88 and bw < w*.78
                 and .18*w < cx < .82*w and .15*h < cy < .85*h):
-            candidates.append(i)
+            local_contrast = np.quantile(contrast[labels == i], .75)
+            if local_contrast >= 14:
+                candidates.append(i)
+            elif local_contrast >= 8:
+                weak_ink = True
     cleaned = np.zeros_like(mask)
     if candidates:
         chosen = max(candidates, key=lambda i: stats[i, cv.CC_STAT_AREA])
         cleaned[labels == chosen] = 255
-    return normalize_digit(cleaned), bool(candidates), cleaned
+    return normalize_digit(cleaned), bool(candidates), cleaned, weak_ink and not candidates
+
+
+def clean_cell(cell):
+    """Return the normalized digit, occupancy, and component mask."""
+    return _cell_evidence(cell)[:3]
 
 
 # ---------------------------------------------------------------- Fourier tools
@@ -104,16 +139,30 @@ def fourier_cell_size(binary, pad=8, min_cycles=2.5, min_period=6):
 
 
 def grid_periodicity(rectified_binary):
-    """Share of line-profile spectral energy at the 9-cells-per-side frequency.
+    """Relative peak magnitude in the line-profile spectrum at the 9-cells-per-side frequency.
 
     A true Sudoku boundary gives a strong 9-cycle peak; a boundary around the whole
-    sheet, or around one 3 x 3 box, puts the energy at other frequencies.
+    sheet, or around one 3 x 3 box, produces peaks at other frequencies.
     """
     scores = []
     for signal in _line_profiles(rectified_binary):
         spectrum = _spectrum(signal)
         scores.append(spectrum[8:11].max()/(spectrum[2:46].sum()+1e-9))
     return float(min(scores))
+
+
+def grid_line_counts(rectified_binary):
+    """Count internal lines supported by the image in each grid direction."""
+    counts = []
+    for profile in _line_profiles(rectified_binary, fraction=5, bridge=.016):
+        cell = len(profile)/9
+        half_width = round(.20*cell)
+        # Demand a line with support across a substantial part of the grid.
+        minimum = max(12, 2*np.median(profile))
+        peaks = [profile[round(i*cell)-half_width:round(i*cell)+half_width+1].max()
+                 for i in range(1, 9)]
+        counts.append(sum(peak >= minimum for peak in peaks))
+    return tuple(counts)
 
 
 def _warp_binary(binary, corners, size=360):
@@ -146,7 +195,12 @@ def detect_verified(binary, max_line_distance=cp.MAX_LINE_DISTANCE):
         except ValueError as exc:
             errors.append(str(exc))
             continue
-        detection['periodicity'] = grid_periodicity(_warp_binary(binary, detection['corners']))
+        rectified = _warp_binary(binary, detection['corners'])
+        detection['internal_lines'] = grid_line_counts(rectified)
+        if min(detection['internal_lines']) < 4 or sum(detection['internal_lines']) < 10:
+            errors.append('Candidate lacks internal Sudoku grid lines.')
+            continue
+        detection['periodicity'] = grid_periodicity(rectified)
         if best is None or detection['periodicity'] > best['periodicity']:
             best = detection
     if best is None:
@@ -155,9 +209,9 @@ def detect_verified(binary, max_line_distance=cp.MAX_LINE_DISTANCE):
 
 
 def _finish(result, image, prep):
-    digits, occupied, masks = zip(*(clean_cell(cell) for cell in result['cells']))
+    digits, occupied, masks, uncertain = zip(*(_cell_evidence(cell) for cell in result['cells']))
     result.update(digits=np.array(digits), occupied=np.array(occupied).reshape(9, 9), masks=masks,
-                  preparation=prep)
+                  uncertain_occupancy=np.array(uncertain, dtype=bool).reshape(9, 9), preparation=prep)
     return result
 
 
@@ -174,186 +228,36 @@ def prepare_planar(image):
     return _finish(result, image, prep)
 
 
-# -------------------------------------------------------- curved-page pipeline
-def _resample(chain, count):
-    steps = np.linalg.norm(np.diff(chain, axis=0), axis=1)
-    distance = np.r_[0, np.cumsum(steps)]
-    t = np.linspace(0, distance[-1], count)
-    return np.c_[np.interp(t, distance, chain[:, 0]), np.interp(t, distance, chain[:, 1])]
-
-
-def boundary_curves(contour):
-    """Split a closed grid contour at its four corners into top/right/bottom/left curves."""
-    points = contour.reshape(-1, 2).astype(np.float64)
-    corners = cp.order_corners(points)
-    index = [int(np.argmin(np.linalg.norm(points-c, axis=1))) for c in corners]
-    tl, tr, br, bl = index
-    n = len(points)
-
-    def walk(a, b):
-        return points[np.arange(a, a+(b-a) % n+1) % n]
-
-    if (tr-tl) % n < (bl-tl) % n:          # contour runs TL -> TR -> BR -> BL
-        top, right, bottom, left = walk(tl, tr), walk(tr, br), walk(br, bl)[::-1], walk(bl, tl)[::-1]
-    else:                                   # contour runs TL -> BL -> BR -> TR
-        left, bottom, right, top = walk(tl, bl), walk(bl, br), walk(br, tr)[::-1], walk(tr, tl)[::-1]
-    if min(len(top), len(right), len(bottom), len(left)) < 3:
-        raise ValueError('Curved boundary has a degenerate side.')
-    return top, right, bottom, left
-
-
-def coons_maps(top, right, bottom, left, size=N):
-    """Bilinearly blended Coons patch: unit square -> image, from four boundary curves."""
-    t, b = _resample(top, size), _resample(bottom, size)
-    l, r = _resample(left, size), _resample(right, size)
-    u = np.linspace(0, 1, size)[None, :, None]
-    v = np.linspace(0, 1, size)[:, None, None]
-    p00, p10, p01, p11 = t[0], t[-1], b[0], b[-1]
-    surface = ((1-v)*t[None] + v*b[None] + (1-u)*l[:, None] + u*r[:, None]
-               - ((1-u)*(1-v)*p00 + u*(1-v)*p10 + (1-u)*v*p01 + u*v*p11))
-    return surface[..., 0].astype(np.float32), surface[..., 1].astype(np.float32)
-
-
-def _interior_peaks(profile, cell, count=8):
-    """The eight inner grid lines: strongest separated maxima inside the border band."""
-    smooth = np.convolve(profile, np.ones(5)/5, mode='same')
-    lo, hi = int(.25*cell), len(smooth)-int(.25*cell)
-    inner = smooth[lo:hi]
-    if inner.max() <= 0:
-        return None
-    maxima = [lo+i for i in range(1, len(inner)-1) if inner[i] >= inner[i-1] and inner[i] > inner[i+1]
-              and inner[i] > .10*inner.max()]
-    chosen = []
-    for i in sorted(maxima, key=lambda i: -smooth[i]):
-        if all(abs(i-j) > .3*cell for j in chosen):
-            chosen.append(i)
-        if len(chosen) == count:
-            break
-    return sorted(chosen) if len(chosen) == count else None
-
-
-def _track_lines(binary, vertical, samples=31):
-    """Follow the ten grid lines through strips: peaks are found, not assumed evenly spaced."""
-    size = binary.shape[0]
-    cell = size/9
-    kernel = (max(9, int(cell*.7)), 1) if vertical else (1, max(9, int(cell*.7)))
-    lines = cv.morphologyEx(binary, cv.MORPH_OPEN, np.ones(kernel, np.uint8))
-    source = lines if vertical else lines.T
-    sample = np.linspace(cell*.25, size-1-cell*.25, samples)
-    rows, valid = [], []
-    for y in sample:
-        strip = source[max(0, int(y-cell*.25)):int(y+cell*.25)+1].mean(axis=0)
-        peaks = _interior_peaks(strip, cell)
-        if peaks is not None:
-            rows.append(peaks)
-            valid.append(y)
-    expected = np.linspace(0, size-1, 10)
-    fitted = np.tile(expected.astype(np.float32), (size, 1))
-    if len(valid) < 5:
-        return fitted
-    rows, valid = np.asarray(rows, float), np.asarray(valid)
-    # A strip whose peaks are mislabeled (missed line, digit remnant) jumps away
-    # from the line's median position; reject the whole strip.
-    consistent = np.all(np.abs(rows-np.median(rows, axis=0)) < .6*cell, axis=1)
-    if consistent.sum() < 5:
-        return fitted
-    rows, valid = rows[consistent], valid[consistent]
-    for j in range(8):                      # borders stay fixed by the Coons patch
-        coefficients = np.polyfit(valid, rows[:, j], 2)
-        fitted[:, j+1] = np.clip(np.polyval(coefficients, np.arange(size)),
-                                 expected[j+1]-.75*cell, expected[j+1]+.75*cell)
-    for j in range(1, 10):                  # keep lines ordered and at least 0.3 cell apart
-        fitted[:, j] = np.maximum(fitted[:, j], fitted[:, j-1]+.3*cell) if j < 9 else fitted[:, j]
-    return fitted
-
-
-def mesh_maps(binary):
-    """Interior refinement: move each tracked line back to its uniform position."""
-    size = binary.shape[0]
-    vertical, horizontal = _track_lines(binary, True), _track_lines(binary, False)
-    coordinates = np.arange(size, dtype=np.float32)
-    uniform = np.linspace(0, size-1, 10)
-    map_x = np.empty((size, size), np.float32)
-    map_y = np.empty((size, size), np.float32)
-    for y in range(size):
-        map_x[y] = np.interp(coordinates, uniform, vertical[y])
-    for x in range(size):
-        map_y[:, x] = np.interp(coordinates, uniform, horizontal[x])
-    return map_x, map_y
-
-
-def _rectified_binary(rectified):
-    gray = cv.GaussianBlur(cv.cvtColor(rectified, cv.COLOR_BGR2GRAY), (cp.BLUR_KERNEL, cp.BLUR_KERNEL), 0)
-    return cv.adaptiveThreshold(gray, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY_INV,
-                                cp.RECTIFIED_BLOCK_SIZE, cp.RECTIFIED_THRESHOLD_C)
-
-
-CURVED_CLOSE = 7          # wider closing bridges faint border lines on bent paper
-HULL_REPAIR = .99         # contour/hull area below this means the border line is broken
-
-
-def curved_grid_contour(binary):
-    """Largest region with many cell-shaped holes: the grid, not the sheet or a 3 x 3 box."""
-    closed = cv.morphologyEx(binary, cv.MORPH_CLOSE, np.ones((CURVED_CLOSE, CURVED_CLOSE), np.uint8))
-    contours, hierarchy = cv.findContours(closed, cv.RETR_TREE, cv.CHAIN_APPROX_NONE)
-    if hierarchy is None:
-        raise ValueError('No curved grid boundary found.')
-    hierarchy = hierarchy[0]
-    best, best_cells = None, 0
-    for i, contour in enumerate(contours):
-        area = cv.contourArea(contour)
-        if area <= cp.MIN_GRID_AREA*closed.size:
-            continue
-        cells, child = 0, hierarchy[i][2]
-        while child != -1:                   # direct holes of this region
-            if .15*area/81 < cv.contourArea(contours[child]) < 3*area/81:
-                cells += 1
-            child = hierarchy[child][0]
-        if cells > best_cells:
-            best, best_cells = contour, cells
-    if best is None or best_cells < 20:
-        raise ValueError('No curved grid boundary found.')
-    hull = cv.convexHull(best)
-    # A broken outer line lets the contour wander into the grid; the hull repairs it.
-    repaired = cv.contourArea(best) < HULL_REPAIR*cv.contourArea(hull)
-    return (hull if repaired else best), best_cells, repaired
+# ------------------------------------------ shared-corner local cell perspective correction
 
 
 def prepare_curved(image):
-    """Contour boundary curves -> Coons patch -> tracked interior lines -> 81 cells."""
+    """Locate a connected 9 x 9 layout and rectify each cell independently."""
     prep = cp.preprocess(image)
-    contour, cells, repaired = curved_grid_contour(prep['binary'])
-    curves = boundary_curves(contour)
-    sx, sy = prep['scale_xy']
-    work_x, work_y = coons_maps(*curves)
-    map_x, map_y = np.float32(work_x/sx), np.float32(work_y/sy)   # Coons patch in original pixels
-    coarse = cv.remap(image, map_x, map_y, cv.INTER_LINEAR)
-    coarse_binary = _rectified_binary(coarse)
-    to_x, to_y, rectified, binary = map_x, map_y, coarse, coarse_binary
-    before = grid_periodicity(cv.resize(coarse_binary, (360, 360)))
-    mesh_x, mesh_y = mesh_maps(coarse_binary)
-    refined_x = cv.remap(map_x, mesh_x, mesh_y, cv.INTER_LINEAR)    # compose both warps
-    refined_y = cv.remap(map_y, mesh_x, mesh_y, cv.INTER_LINEAR)
-    refined = cv.remap(image, refined_x, refined_y, cv.INTER_LINEAR)
-    refined_binary = _rectified_binary(refined)
-    after = grid_periodicity(cv.resize(refined_binary, (360, 360)))
-    mesh_used = after > before                # keep the refinement only if the grid is more regular
-    if mesh_used:
-        to_x, to_y, rectified, binary = refined_x, refined_y, refined, refined_binary
-    corners = np.float32([[to_x[0, 0], to_y[0, 0]], [to_x[0, -1], to_y[0, -1]],
-                          [to_x[-1, -1], to_y[-1, -1]], [to_x[-1, 0], to_y[-1, 0]]])
-    result = {'rectified': rectified, 'rectified_binary': binary, 'cells': cp.extract_cells(rectified),
-              'coarse': coarse, 'to_image': (to_x, to_y), 'original_corners': corners,
-              'boundary': [c/prep['scale_xy'] for c in curves], 'mode': 'curved',
-              'hole_cells': cells, 'hull_repair': bool(repaired), 'mesh_used': bool(mesh_used),
-              'periodicity': max(before, after),
-              'detection': {'corners': corners*prep['scale_xy'], 'contour': contour},
-              'fft_cell_size': None, 'hough_cell_size': None}
-    return _finish(result, image, prep)
+    nodes, quads, count, inferred = recover_grid(prep)
+    original_nodes = (nodes / prep['scale_xy']).astype(np.float32)
+    cell_corners = (quads / prep['scale_xy']).astype(np.float32)
+    step = N//9
+    dst = np.float32([[0,0],[step-1,0],[step-1,step-1],[0,step-1]])
+    cells = [cv.warpPerspective(image,cv.getPerspectiveTransform(q,dst),(step,step))
+             for q in cell_corners]
+    rectified = np.vstack([np.hstack(cells[r*9:(r+1)*9]) for r in range(9)])
+    gray = cv.GaussianBlur(cv.cvtColor(rectified,cv.COLOR_BGR2GRAY),(5,5),0)
+    binary = cv.adaptiveThreshold(gray,255,cv.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                  cv.THRESH_BINARY_INV,31,5)
+    outer = np.float32([nodes[0,0],nodes[0,-1],nodes[-1,-1],nodes[-1,0]])
+    result = {'rectified':rectified,'rectified_binary':binary,'cells':cells,
+              'binary_cells':cp.extract_cells(binary),'original_corners':
+              np.float32([original_nodes[0,0],original_nodes[0,-1],original_nodes[-1,-1],original_nodes[-1,0]]),
+              'cell_corners':cell_corners,'grid_nodes':original_nodes,
+              'local_cells':count,'inferred_intersections':inferred,
+              'detection':{'corners':outer},'mode':'curved','to_image':None,
+              'fft_cell_size':None,'hough_cell_size':None,'periodicity':grid_periodicity(binary)}
+    return _finish(result,image,prep)
 
 
 def prepare(image, dewarp=False):
-    """dewarp=False: planar homography; True: curved-page path."""
+    """Default uniform grid; dewarp=True tries local perspective correction."""
     return prepare_curved(image) if dewarp else prepare_planar(image)
 
 
@@ -377,23 +281,32 @@ def overlay(image, result, board, solution):
     """Project only missing digits back onto the photo (homography or curved map)."""
     ink, alpha = _ink(result, board, solution)
     size = (image.shape[1], image.shape[0])
-    if result.get('to_image') is None:
+    if result.get('cell_corners') is None:
         ink = cv.warpPerspective(ink, result['inverse_homography'], size)
         alpha = cv.warpPerspective(alpha, result['inverse_homography'], size)
     else:
         # Each missing cell is mapped through its own four curved-surface corners.
-        to_x, to_y = result['to_image']
+        cell_corners = result['cell_corners']
         n = ink.shape[0]
         step = n/9
         full_ink, full_alpha = np.zeros((size[1], size[0], 3), np.uint8), np.zeros((size[1], size[0]), np.uint8)
         for r, c in zip(*np.where(np.asarray(board) == 0)):
-            x0, x1 = round(c*step), min(n-1, round((c+1)*step))
-            y0, y1 = round(r*step), min(n-1, round((r+1)*step))
+            x0, x1 = round(c*step), min(n-1, round((c+1)*step)-1)
+            y0, y1 = round(r*step), min(n-1, round((r+1)*step)-1)
             src = np.float32([[0, 0], [x1-x0, 0], [x1-x0, y1-y0], [0, y1-y0]])
-            dst = np.float32([[to_x[y, x], to_y[y, x]] for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))])
-            h = cv.getPerspectiveTransform(src, dst)
-            full_ink = cv.max(full_ink, cv.warpPerspective(ink[y0:y1+1, x0:x1+1], h, size))
-            full_alpha = cv.max(full_alpha, cv.warpPerspective(alpha[y0:y1+1, x0:x1+1], h, size))
+            dst = np.float32(cell_corners[r*9+c])
+            # Warp only the destination region occupied by this cell.
+            left, top = np.maximum(np.floor(dst.min(axis=0)).astype(int)-1, 0)
+            right, bottom = np.minimum(np.ceil(dst.max(axis=0)).astype(int)+2, size)
+            if right <= left or bottom <= top:
+                continue
+            local = np.float32(dst - (left, top))
+            h = cv.getPerspectiveTransform(src, local)
+            bounds = (slice(top, bottom), slice(left, right))
+            local_size = (int(right-left), int(bottom-top))
+            cell = (slice(y0, y1+1), slice(x0, x1+1))
+            full_ink[bounds] = cv.max(full_ink[bounds], cv.warpPerspective(ink[cell], h, local_size))
+            full_alpha[bounds] = cv.max(full_alpha[bounds], cv.warpPerspective(alpha[cell], h, local_size))
         ink, alpha = full_ink, full_alpha
     alpha = alpha/255.
     # Ink already contains antialiased coverage (premultiplied color).

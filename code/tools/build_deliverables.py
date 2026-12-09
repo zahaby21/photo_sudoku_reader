@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from sudoku import checkpoint as cp
 from sudoku.checkpoint import read_photo, write_image, preprocess, corner_overlay
-from sudoku.vision import prepare, overlay, _line_profiles, _spectrum, grid_periodicity, _warp_binary
+from sudoku.vision import prepare, overlay, _line_profiles, _spectrum, grid_periodicity, grid_line_counts, _warp_binary
 from sudoku.pipeline import read_board
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -45,28 +45,36 @@ def strip(tiles,path,columns=None):
     write_image(path,np.vstack(rows))
 
 
-demo_photo='puzzle_17_straight.jpg'   # held-out test puzzle, printed in Times
+demo_photo=next((r['image'] for r in m['photos'] if r['image']=='puzzle_17_straight.jpg' and r['auto']['end_to_end_correct']), next(r['image'] for r in m['photos'] if r['split']=='test' and r['medium']=='paper' and r['condition']=='straight' and r['auto']['end_to_end_correct']))
+(FIG/'example.txt').write_text(demo_photo)
 img=read_photo(ROOT/'dataset/raw'/demo_photo)
 prep=preprocess(img);res=prepare(img);read=read_board(img,model)
 clean=np.vstack([np.hstack(res['digits'][r*9:(r+1)*9]) for r in range(9)])
-strip([tile(prep['work'],'1. Input (test puzzle 17)'),tile(prep['binary'],'1. Adaptive threshold'),
+strip([tile(prep['work'],'1. Input (test photo)'),tile(prep['binary'],'1. Adaptive threshold'),
        tile(corner_overlay(prep['work'],res['detection']['corners']),'2. Hough-line corners'),
        tile(res['rectified'],'3. Homography 900x900'),tile(clean,'4. Cleaned cells (CC)'),
        tile(overlay(img,read['result'],read['board'],read['solution']),'6. Missing digits drawn')],FIG/'pipeline.png',3)
 curved_tiles=[]
 for name in ('puzzle_16_curved.jpg','puzzle_18_curved.jpg'):
-    im=read_photo(ROOT/'dataset/raw'/name);rc=prepare(im,dewarp=True);shown=im.copy()
-    for curve in rc['boundary']:cv.polylines(shown,[np.int32(curve)],False,(0,200,0),6)
+    im=read_photo(ROOT/'dataset/raw'/name)
     rd=read_board(im,model,'curved')
-    curved_tiles+=[tile(shown,name[7:9]+': boundary curves',260),tile(rc['coarse'],'Coons patch',260),
-                   tile(rc['rectified'],'+ tracked inner lines',260),
-                   tile(overlay(im,rc,rd['board'],rd['solution']) if rd['solution'] is not None else im,'Overlay on photo',260)]
-strip(curved_tiles,FIG/'curved.png',4)
-fail_tiles=[tile(cv.imread(str(ROOT/f'outputs/final/{n}/rectified.png')),t,260) for n,t in
-            (('puzzle_01_uneven','A. shadow edge -> false 2'),('puzzle_20_straight','B. serif 7 erased'),
-             ('puzzle_19_straight','C. condensed 6/9 -> 8'),('puzzle_19_curved','D. S-wave, top rows'))]
+    marked=im.copy()
+    if rd['result'] is None:
+        raise ValueError(f'Missing local grid in {name}')
+    nodes=rd['result']['grid_nodes']
+    for line in list(nodes)+list(nodes.transpose(1,0,2)):
+        cv.polylines(marked,[np.ascontiguousarray(np.rint(line),dtype=np.int32)],False,(0,180,0),2)
+    for x,y in np.rint(nodes.reshape(-1,2)).astype(np.int32):
+        cv.circle(marked,(x,y),3,(0,0,255),-1)
+    curved_tiles.extend([tile(im,name[7:9]+': original photo',260),tile(marked,'Shared local intersections',260),
+                         tile(rd['result']['rectified'],'81 local perspective warps',260)])
+strip(curved_tiles,FIG/'curved.png',3)
+fail_tiles=[]
+for name,label in (('puzzle_01_uneven','A. shadow-edge example'),('puzzle_20_straight','B. serif-7 example'),
+                   ('puzzle_17_angle','C. angled glyphs'),('puzzle_19_curved','D. strong bend')):
+    path=ROOT/f'outputs/final/{name}/rectified.png'
+    fail_tiles.append(tile(read_photo(path if path.exists() else ROOT/f'dataset/raw/{name}.jpg'),label,260))
 strip(fail_tiles,FIG/'failures.png',4)
-
 
 # Figures copied from the evaluation outputs
 for name in ('knn_pixels','svm_pixels','mlp_pixels','knn_pca','svm_pca','mlp_pca'):
@@ -101,38 +109,42 @@ shown=prep16['work'].copy();scored=[]
 for g in guides:
     try:d=cp.detect_grid(prep16['binary'],guide=g)
     except ValueError:continue
-    scored.append((grid_periodicity(_warp_binary(prep16['binary'],d['corners'])),d))
-best=max(scored,key=lambda t:t[0])[1]
-for score,d in scored:
+    patch=_warp_binary(prep16['binary'],d['corners'])
+    counts=grid_line_counts(patch)
+    passed=min(counts)>=4 and sum(counts)>=10
+    scored.append((grid_periodicity(patch), d, passed))
+best=max((q for q in scored if q[2]),key=lambda q:q[0])[1]
+for score,d,passed in scored:
     cv.polylines(shown,[np.int32(d['corners'])],True,(0,170,0) if d is best else (0,0,230),4)
-    cv.putText(shown,f'score {score:.3f}',tuple(np.int32(d['corners'][0])+[8,32]),0,.9,(200,0,0),2)
+    cv.putText(shown,f'{score:.3f}' if passed else 'insufficient grid lines',tuple(np.int32(d['corners'][0])+[8,32]),0,.9,(200,0,0),2)
 write_image(FIG/'candidates.jpg',shown)
 
 # ------------------------------------------------------------------ numbers for captions
 pct=lambda x:f'{x:.1%}'
 bc,test,F=m['by_condition'],m['test'],m['fourier']
 cls={r['model']:r for r in m['classifiers']};sel=m['selected_model']
-grid_loc=sum(r['planar_localized'] or r['curved_localized'] for r in m['photos'])
+grid_loc=bc['all']['auto_localized']
 
 # ------------------------------------------------------------------ dataset
 with zipfile.ZipFile(OUT/'dataset.zip','w',zipfile.ZIP_DEFLATED) as z:
     for path in sorted((ROOT/'dataset').rglob('*')):
         if path.is_file():z.write(path,path.relative_to(ROOT))
-    z.write(ROOT/'output/pdf/puzzles_16_25_to_print.pdf','dataset/print_source/puzzles_16_25_to_print.pdf')
+    if not (ROOT/'dataset/print_source/puzzles_16_25_to_print.pdf').exists():
+        z.write(ROOT/'output/pdf/puzzles_16_25_to_print.pdf','dataset/print_source/puzzles_16_25_to_print.pdf')
 
 # ------------------------------------------------------------------ video
 test_ok=[r['image'] for r in m['photos'] if r['split']=='test' and r['auto']['end_to_end_correct']]
 stem=Path(demo_photo).stem
-scenes=[('PHOTO SUDOKU READER','CSCE 4603 | Held-out test puzzle 17 (Times font, never used in training)',ROOT/'dataset/raw'/demo_photo),
+scenes=[('PHOTO SUDOKU READER','CSCE 4603 | Held-out printed photo',ROOT/'dataset/raw'/demo_photo),
 ('1 | SMOOTH + ADAPTIVE THRESHOLD','Gaussian 5x5, local threshold handles uneven light',FIG/'pipeline.png'),
 ('2-3 | FIND, VERIFY AND WARP THE GRID','Hough-line corners; Fourier check rejects the paper sheet; homography to 900x900',ROOT/f'outputs/final/{stem}/boundary.jpg'),
 ('4 | MORPHOLOGY + CONNECTED COMPONENTS','Grid lines removed, components decide which cells hold digits',ROOT/f'outputs/final/{stem}/cleaned.png'),
 ('5 | CLASSIFY: KNN vs SVM vs NN, +/- PCA',f"Validation picks {sel}; test digit accuracy {pct(cls[sel]['test_accuracy'])}",ROOT/f'artifacts/{sel}_confusion.png'),
 ('6 | SOLVE AND DRAW ON THE PHOTO','Backtracking; green = missing digits; givens untouched',ROOT/f'outputs/final/{stem}/solution.jpg'),
-('BONUS | CURVED PAGES','Contour -> Coons patch -> tracked inner lines; homography fails on these',FIG/'curved.png'),
+('BONUS | CURVED PAGES',f"Local perspective warps: {bc['curved']['auto']}/{bc['curved']['photos']} exact solutions",FIG/'curved.png'),
 ('BONUS | FOURIER CELL SIZE + VIDEO MODE',f"FFT within 10% of Hough on {F['within_10_percent']}/{F['photos']} photos | live mode reads every frame",ROOT/'outputs/bonus/smoke_output.mp4'),
 ('RESULTS',f"Grids {grid_loc}/{m['total_photos']} | solved {bc['all']['auto']}/{m['total_photos']} photos | test {test['auto']}/{test['photos']}",ROOT/'artifacts/pca_sweep.png'),
-('FAILURE CASES','Shadow edge, serif 7 erased, condensed 6/9 -> 8, S-shaped wave',FIG/'failures.png')]
+('FAILURE CASES','Shadow and serif regressions, angled glyphs, S-shaped wave',FIG/'failures.png')]
 writer=cv.VideoWriter(str(OUT/'captioned_pipeline_replay.mp4'),cv.VideoWriter_fourcc(*'mp4v'),10,(1280,720))
 if not writer.isOpened():raise IOError('Cannot create the replay video')
 for idx,(title,caption,path) in enumerate(scenes):

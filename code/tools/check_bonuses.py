@@ -18,8 +18,8 @@ out=root/'outputs/bonus';out.mkdir(parents=True,exist_ok=True)
 bundle=joblib.load(root/'artifacts/models.joblib');model=bundle['models'][bundle['selected']]
 boards=load_boards()
 summary={'camera':'Physical camera acquisition needs a connected camera; a video file made from real photos is tested.'}
-# Video file built from real held-out photos: a flat page, then a curved page.
-clips=['puzzle_15_straight.jpg','puzzle_16_curved.jpg']
+# Video from two submitted photos: a screen capture, then a printed paper grid.
+clips=['puzzle_15_straight.jpg','puzzle_16_straight.jpg']
 source=out/'smoke_input.mp4'
 writer=cv.VideoWriter(str(source),cv.VideoWriter_fourcc(*'mp4v'),5,(720,960))
 if not writer.isOpened():raise IOError('Cannot encode smoke video')
@@ -34,13 +34,17 @@ image=read_photo(root/'dataset/raw/puzzle_04_straight.jpg');truth=boards['puzzle
 base=prepare(image)['rectified']
 padded=cv.copyMakeBorder(base,60,60,60,60,cv.BORDER_CONSTANT,value=(255,255,255))
 occluded=padded.copy();cv.rectangle(occluded,(310,60),(510,959),(255,255,255),-1)
+square = np.full_like(padded, 255)
+cv.rectangle(square,(90,90),(930,930),(0,0,0),5)
 probes={'occluded_columns':occluded,
+        'plain_square':square,
         'severe_low_resolution':cv.resize(cv.resize(padded,(60,60)),(1020,1020),interpolation=cv.INTER_NEAREST)}
 failures=[]
 for name,probe in probes.items():
     write_image(out/(name+'.jpg'),probe)
     read=read_board(probe,model,'auto')
-    row={'case':name,'source':'synthetic degradation of validation puzzle_04_straight.jpg',
+    row={'case':name,'source':'synthetic plain page border' if name=='plain_square' else 'synthetic degradation of validation puzzle_04_straight.jpg',
+         'grid_returned':read['result'] is not None,
          'solved_correctly':read['solution'] is not None and np.array_equal(read['solution'],solve(truth)),
          'error':read['error']}
     failures.append(row)

@@ -1,30 +1,31 @@
-# Photo Sudoku Reader - CSCE 4603 course project submission (Option 1)
+# Photo Sudoku Reader
 
-Team: Ahmed Elzahaby, Ali Montasser, Farida Haytham | Fall 2026
-Repository: https://github.com/zahaby21/photo_sudoku_reader
+CSCE 4603 - Fundamentals of Computer Vision, Fall 2026  
+Ahmed Elzahaby, Ali Montasser, Farida Haytham
 
-## Required deliverables
+A classical computer vision pipeline for recognizing and solving a Sudoku from a phone photograph.
 
-| File | What it is |
+| File | Contents |
 |---|---|
-| `report.pdf` | Final report (7 pages; limit 8) |
-| `demo.mp4` | Demo video (70 s): the desktop app reads and solves a sample, test puzzle 17 and a curved page (puzzle 18) |
-| `dataset.zip` | Our dataset: 45 photos of 20 puzzles, labels, puzzle-level splits, provenance and README |
-| `code/` | Complete source code, trained models, results and the final notebook (`sudoku_reader_final.ipynb`, all stages with labelled figures). Start with `code/README.md`. |
-| `AI_DISCLOSURE.md` | Statement on the use of AI tools |
+| `report.pdf` | Seven-page finalized report, six classifier comparisons, quantitative evaluation and failure cases |
+| `demo.mp4` | 89-second demonstration with actual phone-photo runs and a separate new digital input |
+| `dataset.zip` | 45 team photographs of 20 puzzles, annotations, split and provenance |
+| `code/` | Source, executed notebook, trained classifiers, evaluation and reproducible build scripts |
 
-## Quick start
+The verified curved-page revision solves **40/45 photographs** exactly (15/20 held-out, 10/15 held-out printed photographs), including 3/5 strongly curved pages. The selected frozen SVM+PCA classifier achieves 96.4% on detected test digit crops before the connected-component check and 98.4% afterward. See the report and `code/README.md` for metric definitions and limitations. The AI acknowledgment is included in the report.
 
-```
+## Run
+
+```sh
 cd code
+python -m venv .venv
+# Activate the virtual environment for your operating system.
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python sudoku_app.py                                  # desktop app
-python -m sudoku.cli image dataset/raw/puzzle_18_curved.jpg
-python tools/train_evaluate.py                        # reproduce all results (~1 min)
+python -m sudoku.cli image dataset/raw/puzzle_17_straight.jpg
+python -m sudoku.cli image demo_inputs/demo_input_puzzle_21.png
+python sudoku_app.py
+python tools/execute_notebook.py
 ```
 
-## Extras
-
-`extras/` holds supporting material that is not required: the checkpoint notebook and a captioned
-replay video of the pipeline. See `extras/README.md`.
+Verified with Python 3.13.5 on Linux and pinned versions in `code/requirements.txt`; Windows and physical webcam use were not independently verified in the final run. The notebook uses the frozen classifiers by default. The generated image and video outputs are omitted to keep the package small; the notebook regenerates them. The dataset is included both as the required standalone ZIP and as ready-to-use inputs under `code/dataset/`. The original training script remains available for retraining. Repository: https://github.com/zahaby21/photo_sudoku_reader

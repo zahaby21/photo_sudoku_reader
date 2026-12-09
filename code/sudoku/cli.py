@@ -101,7 +101,8 @@ def main():
     out.mkdir(parents=True,exist_ok=True)
     # A reused output folder must not retain an old successful solution after
     # a new input fails. This file is a generated artifact of this command.
-    (out/'solution.jpg').unlink(missing_ok=True)
+    for filename in ('solution.jpg', 'rectified.png', 'prediction.json'):
+        (out/filename).unlink(missing_ok=True)
     original=read_photo(args.path)
     read=read_board(original,model,'planar' if args.board and mode=='auto' else mode)
     result=read['result']
@@ -113,13 +114,16 @@ def main():
         return
     board=read['board']
     record={'image':str(args.path),'classifier':name,'geometry':read['mode'],'raw_ocr_board':board.tolist(),
-            'assisted':bool(args.board),'fft_cell_size':result['fft_cell_size']}
+            'assisted':bool(args.board),'fft_cell_size':result['fft_cell_size'],
+            'review_cells':read['review_cells']}
     if args.board:
         board=np.array(json.loads(Path(args.board).read_text()))
     record['board']=board.tolist()
     write_image(out/'rectified.png',result['rectified'])
     try:
-        solution=solve(board)
+        solution = solve(board) if args.board else read['solution']
+        if solution is None:
+            raise ValueError(read['error'])
         record.update(status='solved',solution=solution.tolist())
         write_image(out/'solution.jpg',overlay(original,result,board,solution))
     except ValueError as exc:

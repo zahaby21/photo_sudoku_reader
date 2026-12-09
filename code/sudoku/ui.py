@@ -5,7 +5,7 @@ import os
 import shutil
 import sys
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import filedialog, messagebox, ttk
 
 import cv2 as cv
 import joblib
@@ -36,6 +36,7 @@ class PhotoSession:
         self.path = self.original = self.result = self.recognized = None
         self.givens = self.solution = self.solved_image = None
         self.assisted = False
+        self.review_cells = []
         self.trace = []
 
     def load(self, path):
@@ -50,6 +51,7 @@ class PhotoSession:
             raise ValueError(read['error'])
         result, board = read['result'], read['board']
         self.mode = read['mode']
+        self.review_cells = read['review_cells']
         self.path, self.original, self.result = Path(path), image, result
         self.recognized, self.givens = board.copy(), board.copy()
         return board.copy()
@@ -58,16 +60,18 @@ class PhotoSession:
         self.solution = self.solved_image = None
         self.trace = []
 
-    def solve_current(self, board, with_trace=False):
+    def solve_current(self, board, with_trace=False, confirmed=False):
         self.invalidate_solution()
         if self.original is None:
             raise ValueError('Open a photo before solving.')
         givens = validate(board).copy()
+        if self.review_cells and not confirmed:
+            raise ValueError('Confirm the cells with faint marks before solving.')
         steps = [] if with_trace else None
         solution = solve(givens, trace=steps, order='row-major' if with_trace else 'mrv')
         shown = overlay(self.original, self.result, givens, solution)
         self.givens, self.solution, self.solved_image = givens, solution, shown
-        self.assisted = not np.array_equal(givens, self.recognized)
+        self.assisted = bool(self.review_cells) or not np.array_equal(givens, self.recognized)
         self.trace = steps or []
         return solution.copy()
 
@@ -230,7 +234,10 @@ class SudokuApp:
         self.board_text.configure(text=f'{givens} givens · {81-givens} empty cells')
         self.selector.configure(values=['Original photo', 'Rectified grid'])
         self.status.configure(text='Grid recognized — ready to solve', fg=INK)
-        self.detail.configure(text='Check the grid at left, then choose Solve with backtracking.')
+        detail = 'Check the grid at left, then choose Solve with backtracking.'
+        if self.session.review_cells:
+            detail = 'Check faint marks in ' + ', '.join(f'R{r}C{c}' for r, c in self.session.review_cells)
+        self.detail.configure(text=detail)
         self.render_photo()
 
     def get_board(self):
@@ -259,16 +266,29 @@ class SudokuApp:
         self.update_controls()
         self.render_photo()
 
+    def confirm_faint_cells(self):
+        if not self.session.review_cells:
+            return True
+        cells = ', '.join(f'R{r}C{c}' for r, c in self.session.review_cells)
+        return messagebox.askyesno(
+            'Check faint marks', f'Have you checked {cells} against the photograph?',
+            parent=self.root
+        )
+
     def solve_photo(self):
+        if not self.confirm_faint_cells():
+            return
         self.close_trace()
         board = self.get_board()
-        self.run_job(lambda: self.session.solve_current(board), self.solved,
+        self.run_job(lambda: self.session.solve_current(board, confirmed=True), self.solved,
                      'Solving with backtracking…', 'Checking the givens and looking for a unique solution.')
 
     def show_solution(self):
+        if self.session.solution is None and not self.confirm_faint_cells():
+            return
         self.close_trace()
         board = self.session.givens.copy() if self.session.solution is not None else self.get_board()
-        self.run_job(lambda: self.session.solve_current(board, with_trace=True), self.show_traced_solution,
+        self.run_job(lambda: self.session.solve_current(board, with_trace=True, confirmed=True), self.show_traced_solution,
                      'Recording the backtracking search…', 'The complete solution and its placement/backtrack trace will open together.')
 
     def show_traced_solution(self, solution):

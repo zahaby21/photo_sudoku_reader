@@ -27,7 +27,8 @@ def synthetic_digits(per_digit=240, seed=SEED):
             image = np.zeros((96,96), np.uint8)
             font = fonts[i % len(fonts)] | (cv.FONT_ITALIC if rng.random() < .2 else 0)
             scale = rng.uniform(1.6,2.6) * (1.6 if font & 15 == cv.FONT_HERSHEY_PLAIN else 1)
-            thickness = int(rng.integers(1,7))
+            # Wider strokes cover bold print while preserving light-weight examples.
+            thickness = int(rng.integers(1, 7 if i % 3 else 12))
             (w,h), _ = cv.getTextSize(str(digit),font,scale,thickness)
             cv.putText(image,str(digit),((96-w)//2,(96+h)//2),font,scale,255,thickness,cv.LINE_AA)
             # Condensed / wide faces: scale x independently before rotation and shear.
@@ -52,6 +53,10 @@ def features(images):
 def train_comparison(train_images, train_labels, validation_images, validation_labels):
     x, y = features(train_images), np.asarray(train_labels)
     xv = features(validation_images)
+    # Independent synthetic validation set, with a seed never used for training.
+    # Break saturated real-validation ties without inspecting the photo test set.
+    synthetic_val, synthetic_labels = synthetic_digits(80, seed=SEED+1)
+    xsv = features(synthetic_val)
     models, rows = {}, []
     for pca in (False,True):
         for kind in ('knn','svm','mlp'):
@@ -68,12 +73,14 @@ def train_comparison(train_images, train_labels, validation_images, validation_l
             with threadpool_limits(limits=2):
                 model.fit(x,y)
                 predicted = model.predict(xv)
+                synthetic_predicted = model.predict(xsv)
             name = kind + ('_pca' if pca else '_pixels')
             models[name] = model
             rows.append({'model':name,'validation_accuracy':float(accuracy_score(validation_labels,predicted)),
+                         'synthetic_validation_accuracy':float(accuracy_score(synthetic_labels, synthetic_predicted)),
                          'fit_predict_seconds':round(time.perf_counter()-start,3)})
             print(rows[-1],flush=True)
-    selected = max(rows,key=lambda r:r['validation_accuracy'])['model']
+    selected = max(rows,key=lambda r:(r['validation_accuracy'],r['synthetic_validation_accuracy']))['model']
     return models, rows, selected
 
 
@@ -90,12 +97,41 @@ def evaluate_classifiers(models, images, labels):
     return rows
 
 
+def refine_closed_loops(images, predictions):
+    """Resolve likely 6/9-to-8 errors with stable interior-hole evidence.
+
+    The classifier still handles every digit. A predicted 8 changes only if a
+    substantial single counter stays in the same half across two thresholds.
+    """
+    refined = np.array(predictions).copy()
+    for i in np.flatnonzero(refined == 8):
+        mask = images[i]
+        locations = []
+        for threshold in (80, 144):
+            ink = (mask > threshold).astype(np.uint8)
+            rows = np.flatnonzero(ink.any(axis=1))
+            if len(rows) < 5:
+                break
+            count, labels, stats, centers = cv.connectedComponentsWithStats(1-ink, connectivity=4)
+            holes = [j for j in range(1, count) if j != labels[0,0]]
+            if len(holes) != 1 or stats[holes[0], cv.CC_STAT_AREA] < 5:
+                break
+            locations.append((centers[holes[0],1] - rows[0]) / (rows[-1] - rows[0] + 1))
+        if len(locations) == 2 and max(locations) < .43:
+            refined[i] = 9
+        elif len(locations) == 2 and min(locations) > .57:
+            refined[i] = 6
+    return refined
+
+
 def recognize(model, result):
     board = np.zeros((9,9),int)
     occupied = result['occupied']
     if occupied.any():
+        digits = result['digits'][occupied.ravel()]
         with threadpool_limits(limits=2):
-            board[occupied] = model.predict(features(result['digits'][occupied.ravel()]))
+            classified = model.predict(features(digits))
+        board[occupied] = refine_closed_loops(digits, classified)
     return board
 
 

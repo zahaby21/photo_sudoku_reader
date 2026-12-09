@@ -3,7 +3,7 @@
   "video_smoke": {
     "frames_from": [
       "puzzle_15_straight.jpg",
-      "puzzle_16_curved.jpg"
+      "puzzle_16_straight.jpg"
     ],
     "frames": 6,
     "solved_frames": 6
@@ -12,14 +12,23 @@
     {
       "case": "occluded_columns",
       "source": "synthetic degradation of validation puzzle_04_straight.jpg",
+      "grid_returned": true,
       "solved_correctly": false,
       "error": "Multiple solutions; review missing givens."
     },
     {
+      "case": "plain_square",
+      "source": "synthetic plain page border",
+      "grid_returned": false,
+      "solved_correctly": false,
+      "error": "No region with sufficient enclosed Sudoku cells."
+    },
+    {
       "case": "severe_low_resolution",
       "source": "synthetic degradation of validation puzzle_04_straight.jpg",
+      "grid_returned": false,
       "solved_correctly": false,
-      "error": "No curved grid boundary found."
+      "error": "No region with sufficient enclosed Sudoku cells."
     }
   ]
 }

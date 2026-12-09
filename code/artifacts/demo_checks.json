@@ -1,0 +1,90 @@
+{
+  "model": "svm_pca",
+  "model_sha256": "cfe18f4e1d3f4e2fbbbaeddaaa2a2f02686f9611950f1bc9c2037e5c50a8619d",
+  "seconds": 89,
+  "featured_new_input": "demo_input_puzzle_21.png",
+  "new_renders_solved": 5,
+  "new_renders_total": 5,
+  "runs": {
+    "puzzle_21": {
+      "input": "digitally rendered print page",
+      "geometry": "planar",
+      "exact_board": true,
+      "correct_solution": true,
+      "assisted": false,
+      "status": "solved",
+      "seconds": 0.188,
+      "error": null
+    },
+    "puzzle_22": {
+      "input": "digitally rendered print page",
+      "geometry": "planar",
+      "exact_board": true,
+      "correct_solution": true,
+      "assisted": false,
+      "status": "solved",
+      "seconds": 0.227,
+      "error": null
+    },
+    "puzzle_23": {
+      "input": "digitally rendered print page",
+      "geometry": "planar",
+      "exact_board": true,
+      "correct_solution": true,
+      "assisted": false,
+      "status": "solved",
+      "seconds": 0.18,
+      "error": null
+    },
+    "puzzle_24": {
+      "input": "digitally rendered print page",
+      "geometry": "curved",
+      "exact_board": true,
+      "correct_solution": true,
+      "assisted": false,
+      "status": "solved",
+      "seconds": 1.532,
+      "error": null
+    },
+    "puzzle_25": {
+      "input": "digitally rendered print page",
+      "geometry": "planar",
+      "exact_board": true,
+      "correct_solution": true,
+      "assisted": false,
+      "status": "solved",
+      "seconds": 0.16,
+      "error": null
+    },
+    "puzzle_17_straight.jpg": {
+      "input": "team phone photo",
+      "geometry": "planar",
+      "exact_board": true,
+      "correct_solution": true,
+      "assisted": false,
+      "status": "solved",
+      "seconds": 0.215,
+      "error": null
+    },
+    "puzzle_16_angle.jpg": {
+      "input": "team phone photo",
+      "geometry": "planar",
+      "exact_board": true,
+      "correct_solution": true,
+      "assisted": false,
+      "status": "solved",
+      "seconds": 0.211,
+      "error": null
+    },
+    "puzzle_17_curved.jpg": {
+      "input": "team phone photo",
+      "geometry": "curved",
+      "exact_board": true,
+      "correct_solution": true,
+      "assisted": false,
+      "status": "solved",
+      "seconds": 1.761,
+      "error": null
+    }
+  }
+}

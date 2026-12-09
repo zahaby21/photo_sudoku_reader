@@ -1,5 +1,7 @@
 """Generate puzzles 16-25: uniquely solvable, one font per puzzle, one A4 page each."""
-import json, sys
+import argparse
+import json
+import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
@@ -9,13 +11,24 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from sudoku.solver import solve
 
-G = '/usr/share/fonts/truetype/google-fonts/ofl/'
-ttf = {'Anton': G+'anton/Anton-Regular.ttf', 'Crimson': G+'crimsontext/CrimsonText-Regular.ttf',
-       'Comic': G+'comicrelief/ComicRelief-Regular.ttf', 'DejaVuSerif': '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',
-       'Fira': G+'firasans/FiraSans-Regular.ttf', 'Archivo': G+'archivoblack/ArchivoBlack-Regular.ttf',
-       'DejaVuMonoB': '/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf'}
-for name, path in ttf.items():
-    pdfmetrics.registerFont(TTFont(name, path))
+# The supplied print PDF is ready to use. Regenerating it requires the same fonts.
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--font-dir', action='append', type=Path, default=[],
+                    help='Directory containing the original TTFs. Repeat for more directories.')
+font_dirs = parser.parse_args().font_dir
+defaults = [Path('/usr/share/fonts/truetype/google-fonts/ofl'),
+            Path('/usr/share/fonts/truetype/dejavu')]
+ttf = {'Anton': 'anton/Anton-Regular.ttf', 'Crimson': 'crimsontext/CrimsonText-Regular.ttf',
+       'Comic': 'comicrelief/ComicRelief-Regular.ttf', 'DejaVuSerif': 'DejaVuSerif.ttf',
+       'Fira': 'firasans/FiraSans-Regular.ttf', 'Archivo': 'archivoblack/ArchivoBlack-Regular.ttf',
+       'DejaVuMonoB': 'DejaVuSansMono-Bold.ttf'}
+for name, filename in ttf.items():
+    candidates = (directory / path for directory in [*font_dirs, *defaults]
+                  for path in (Path(filename), Path(filename).name))
+    existing = next((path for path in candidates if path.is_file()), None)
+    if existing is None:
+        parser.error(f'The original font {Path(filename).name} is required. Supply its directory with --font-dir.')
+    pdfmetrics.registerFont(TTFont(name, str(existing)))
 # (font, size, clue target, thin line width) - varied fonts, weights and difficulty
 styles = [('Helvetica-Bold', 24, 34, .7), ('Times-Roman', 26, 30, .6), ('Courier-Bold', 25, 32, .7),
           ('Anton', 24, 28, .8), ('Crimson', 27, 33, .5), ('Comic', 23, 30, .7),

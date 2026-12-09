@@ -12,7 +12,7 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('photo')
 parser.add_argument('--puzzle',required=True,help='e.g. puzzle_15')
 parser.add_argument('--board',required=True,help='JSON list of nine strings or numeric 9 x 9 board')
-parser.add_argument('--condition',choices=['straight','angle','uneven'],default='straight')
+parser.add_argument('--condition',choices=['straight','angle','uneven','curved'],default='straight')
 parser.add_argument('--split',choices=['train','validation','test'],default='test')
 args=parser.parse_args()
 root=Path(__file__).resolve().parents[1]
